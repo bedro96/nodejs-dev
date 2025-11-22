@@ -27,8 +27,9 @@ export class BlogController {
     @Req() req,
     @Body() createBlogDto: CreateBlogDto,
   ) {
-    // File upload will be handled via multipart/form-data
-    // For simplicity, files can be handled in a separate endpoint or via base64
+    // Note: File uploads should be handled using @fastify/multipart plugin
+    // For this implementation, files field accepts array of file URLs
+    // In production, implement proper multipart handling with file storage
     return this.blogService.create(req.user.sub, createBlogDto);
   }
 

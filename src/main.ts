@@ -50,17 +50,18 @@ async function bootstrap() {
     return path.split('/').pop();
   });
 
-  app.setViewEngine({
+  // Register @fastify/view plugin
+  await app.register(require('@fastify/view'), {
     engine: {
       handlebars: handlebars,
     },
-    templates: join(__dirname, '..', 'views'),
+    root: join(__dirname, '..', 'views'),
+    layout: 'layouts/main',
     options: {
       partials: {
         footer: 'partials/footer',
         navbar: 'partials/navbar',
       },
-      layout: 'layouts/main',
     },
   });
 
