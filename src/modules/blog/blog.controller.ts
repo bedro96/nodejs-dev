@@ -10,12 +10,7 @@ import {
   UseGuards,
   Req,
   Render,
-  UseInterceptors,
-  UploadedFiles,
 } from '@nestjs/common';
-import { FilesInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
 import { BlogService } from './blog.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
@@ -28,28 +23,12 @@ export class BlogController {
 
   @Post()
   @UseGuards(JwtAuthGuard)
-  @UseInterceptors(
-    FilesInterceptor('files', 5, {
-      storage: diskStorage({
-        destination: './uploads',
-        filename: (req, file, cb) => {
-          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-          cb(null, `${uniqueSuffix}${extname(file.originalname)}`);
-        },
-      }),
-      limits: {
-        fileSize: 10 * 1024 * 1024, // 10MB
-      },
-    }),
-  )
   async create(
     @Req() req,
     @Body() createBlogDto: CreateBlogDto,
-    @UploadedFiles() files: Express.Multer.File[],
   ) {
-    if (files && files.length > 0) {
-      createBlogDto.files = files.map((file) => `/uploads/${file.filename}`);
-    }
+    // File upload will be handled via multipart/form-data
+    // For simplicity, files can be handled in a separate endpoint or via base64
     return this.blogService.create(req.user.sub, createBlogDto);
   }
 
