@@ -2,12 +2,14 @@
 # nodejs Dev stage
 # docker build --target node-dev으로 선택.
 # -------------------------
-FROM node:24-alpine as node-dev
+FROM node:24-alpine AS node-dev
 # Create app directory 
 RUN mkdir -p /app /app/http /app/console
 # Set working directory
 WORKDIR /app
 # Copy application files
+COPY . .
+# Install dependencies
 RUN npm install
 # Set environment variables for development
 ENV NODE_ENV=development
@@ -20,7 +22,7 @@ CMD ["npm", "run", "dev"]
 # nodejs Production stage
 # docker build --target node-production으로 선택.
 # -------------------------
-FROM node:24-alpine as node-production
+FROM node:24-alpine AS node-production
 # Create app directory and user
 RUN groupadd -r appuser && useradd -r -g appuser -m appuser
 # Create necessary directories and set permissions
@@ -45,7 +47,7 @@ CMD ["npm", "run"]
 # Python Production stage
 # docker build --target python-production으로 선택.
 # -------------------------
-FROM ghcr.io/astral-sh/uv:python3.13-bookworm as python-production
+FROM ghcr.io/astral-sh/uv:python3.13-bookworm AS python-production
 
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
