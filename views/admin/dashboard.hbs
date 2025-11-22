@@ -1,0 +1,103 @@
+<div class="row mb-4">
+    <div class="col-12">
+        <h1><i class="bi bi-shield-check"></i> Admin Dashboard</h1>
+        <p class="text-muted">System administration and management</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">Total Users</h6>
+                        <h2 class="mb-0">{{stats.totalUsers}}</h2>
+                    </div>
+                    <i class="bi bi-people-fill" style="font-size: 3rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">Active Users</h6>
+                        <h2 class="mb-0">{{stats.activeUsers}}</h2>
+                    </div>
+                    <i class="bi bi-person-check-fill" style="font-size: 3rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">Total Blogs</h6>
+                        <h2 class="mb-0">{{stats.totalBlogs}}</h2>
+                    </div>
+                    <i class="bi bi-journal-text" style="font-size: 3rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">Published</h6>
+                        <h2 class="mb-0">{{stats.publishedBlogs}}</h2>
+                    </div>
+                    <i class="bi bi-check-circle-fill" style="font-size: 3rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-speedometer"></i> Quick Actions</h4>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="/admin/users-page" class="list-group-item list-group-item-action">
+                        <i class="bi bi-people text-primary"></i> Manage Users
+                    </a>
+                    <a href="/admin/blogs-page" class="list-group-item list-group-item-action">
+                        <i class="bi bi-journal-text text-success"></i> Manage Blogs
+                    </a>
+                    <a href="/dashboard" class="list-group-item list-group-item-action">
+                        <i class="bi bi-house text-info"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-graph-up"></i> System Status</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-success" role="alert">
+                    <i class="bi bi-check-circle"></i> All systems operational
+                </div>
+                <div class="progress mb-3">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: 75%">User Engagement 75%</div>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar bg-info" role="progressbar" style="width: 60%">Content Growth 60%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
