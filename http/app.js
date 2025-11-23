@@ -41,6 +41,68 @@ const server = http.createServer((req, res) => {
     var currentTime = new Date().toISOString();
     logger.info({ currentTime, clientIp, method: req.method, url: req.url }, 'Incoming request');
 
+    // Serve favicon routes before other processing
+    try {
+        // Assume source PNG is at project root `views/layouts/se.png` or adjust as needed
+        const pngPath = path.join(__dirname, '..', 'views', 'layouts', 'se.png');
+        if (req.method === 'GET' && (req.url === '/favicon.ico' || req.url === '/favicon.png')) {
+            // If client asks for favicon.ico try to convert PNG to ICO on the fly
+            if (req.url === '/favicon.ico') {
+                // Try to require png-to-ico dynamically; if not installed, fall back to PNG
+                let pngBuffer;
+                try {
+                    pngBuffer = fs.readFileSync(pngPath);
+                } catch (e) {
+                    logger.warn({ err: e, pngPath }, 'Favicon source PNG not found');
+                    res.writeHead(404, { 'Content-Type': 'text/plain' });
+                    res.end('favicon not found');
+                    return;
+                }
+
+                try {
+                    // Prefer converting to ICO if png-to-ico is available
+                    const pngToIco = require('png-to-ico');
+                    pngToIco(pngBuffer)
+                        .then(icoBuffer => {
+                            res.writeHead(200, { 'Content-Type': 'image/x-icon', 'Content-Length': icoBuffer.length });
+                            res.end(icoBuffer);
+                        })
+                        .catch(err => {
+                            logger.error({ err }, 'Error converting PNG to ICO, falling back to PNG');
+                            // Fall back to PNG
+                            res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': pngBuffer.length });
+                            res.end(pngBuffer);
+                        });
+                    return;
+                } catch (errRequire) {
+                    // png-to-ico not installed; serve PNG and log guidance
+                    logger.info('png-to-ico not installed; serving PNG as favicon. To provide an actual .ico, run: npm install --save png-to-ico');
+                    res.writeHead(200, { 'Content-Type': 'image/png' });
+                    res.end(pngBuffer);
+                    return;
+                }
+            }
+
+            // If requesting /favicon.png just serve the PNG directly
+            if (req.url === '/favicon.png') {
+                const pngFile = path.join(__dirname, '..', 'views', 'layouts', 'se.png');
+                fs.readFile(pngFile, (err, data) => {
+                    if (err) {
+                        logger.warn({ err, pngFile }, 'Favicon PNG not found');
+                        res.writeHead(404, { 'Content-Type': 'text/plain' });
+                        res.end('favicon not found');
+                        return;
+                    }
+                    res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': data.length });
+                    res.end(data);
+                });
+                return;
+            }
+        }
+    } catch (e) {
+        logger.error({ err: e }, 'Unhandled error in favicon handler');
+    }
+
     if (req.method === 'GET') {
         // Async file operations with structured logging
         const asyncfileOps = async () => {
