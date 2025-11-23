@@ -71,3 +71,36 @@
     [35mclientIp[39m: "125.176.160.16"
     [35mmethod[39m: "GET"
     [35murl[39m: "/hello"
+[2025-11-23 23:04:25.187 +0900] [32mINFO[39m: [36mIncoming request[39m
+    [35mcurrentTime[39m: "2025-11-23T14:04:25.187Z"
+    [35mclientIp[39m: "146.190.229.64"
+    [35mmethod[39m: "GET"
+    [35murl[39m: "/"
+[2025-11-23 23:04:25.693 +0900] [32mINFO[39m: [36mIncoming request[39m
+    [35mcurrentTime[39m: "2025-11-23T14:04:25.693Z"
+    [35mclientIp[39m: "146.190.229.64"
+    [35mmethod[39m: "GET"
+    [35murl[39m: "/favicon.ico"
+[2025-11-23 23:04:25.695 +0900] [33mWARN[39m: [36mpng-to-ico not available, serving PNG as fallback[39m
+    err: {
+      "type": "Error",
+      "message": "Cannot find module 'png-to-ico'\nRequire stack:\n- /home/azureuser/nodejs-dev/http/app2.js",
+      "stack":
+          Error: Cannot find module 'png-to-ico'
+          Require stack:
+          - /home/azureuser/nodejs-dev/http/app2.js
+              at Module._resolveFilename (node:internal/modules/cjs/loader:1421:15)
+              at defaultResolveImpl (node:internal/modules/cjs/loader:1059:19)
+              at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1064:22)
+              at Module._load (node:internal/modules/cjs/loader:1227:37)
+              at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+              at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)
+              at Module.require (node:internal/modules/cjs/loader:1504:12)
+              at require (node:internal/modules/helpers:152:16)
+              at /home/azureuser/nodejs-dev/http/app2.js:67:34
+              at Layer.handleRequest (/home/azureuser/nodejs-dev/node_modules/router/lib/layer.js:152:17)
+      "code": "MODULE_NOT_FOUND",
+      "requireStack": [
+        "/home/azureuser/nodejs-dev/http/app2.js"
+      ]
+    }
