@@ -24,14 +24,11 @@ const server = http.createServer((req, res) => {
             const ips = String(xff).split(',').map(s => s.trim()).filter(Boolean);
             if (ips.length) return normalizeIp(ips[0]);
         }
-
         // Fallback to socket remoteAddress
         const sock = req.socket || req.connection || {};
         if (sock.remoteAddress) return normalizeIp(sock.remoteAddress);
-
         return 'unknown';
     }
-
     function normalizeIp(ip) {
         if (!ip) return ip;
         // IPv4-mapped IPv6 (e.g. ::ffff:192.0.2.1)
@@ -39,22 +36,20 @@ const server = http.createServer((req, res) => {
         // Remove surrounding brackets for IPv6 with port (rare in remoteAddress)
         return ip.replace(/^\[(.*)\]$/, '$1');
     }
-
     // Log the incoming request with client IP
     const clientIp = getClientIp(req);
-    logger.info({ clientIp, method: req.method, url: req.url }, 'Incoming request');
+    var currentTime = new Date().toISOString();
+    logger.info({ currentTime, clientIp, method: req.method, url: req.url }, 'Incoming request');
 
     if (req.method === 'GET') {
         // Async file operations with structured logging
         const asyncfileOps = async () => {
             const remoteAddressLogfile = path.join(currentFolder, 'remoteAddresslogging.txt');
             try {
-                const remoteAddress = req.socket.remoteAddress || 'unknown';
                 // Log that we're about to read. Use structured fields for easier parsing by log collectors.
-                logger.info({ file: remoteAddressLogfile, ip: remoteAddress }, 'Logging remote address');
+                logger.info({ file: remoteAddressLogfile, ip: clientIp }, 'Logging remote address');
                 // Write current time and remote address into remoteAddresslogging.txt
-                var currentTime = new Date().toISOString();
-                const remoteAddressWithTime = `Time: ${currentTime}, IP: ${remoteAddress}\n`;
+                const remoteAddressWithTime = `Time: ${currentTime}, IP: ${clientIp}\n`;
                 await writeFile(remoteAddressLogfile, remoteAddressWithTime, 'utf8');
                 logger.info({ file: remoteAddressLogfile }, 'Wrote remote address to remoteAddresslogging.txt');
             } catch (err) {
