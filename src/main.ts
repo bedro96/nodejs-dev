@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
-import { ValidationPipe } from '@nestjs/common';
+import { ValidationPipe, BadRequestException } from '@nestjs/common';
 import { join } from 'path';
 import fastifyCookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
@@ -21,6 +21,15 @@ async function bootstrap() {
   await app.register(fastifyStatic, {
     root: join(__dirname, '..', 'public'),
     prefix: '/public/',
+  });
+
+  // Serve uploaded files from UPLOAD_DIR at /uploads/
+  const uploadDir = process.env.UPLOAD_DIR || './uploads';
+  await app.register(fastifyStatic, {
+    root: join(process.cwd(), uploadDir),
+    prefix: '/uploads/',
+    // Avoid re-decorating reply (sendFile) when registering static twice
+    decorateReply: false,
   });
 
   // Register view engine with Handlebars
@@ -59,18 +68,38 @@ async function bootstrap() {
     layout: 'layouts/main',
     options: {
       partials: {
-        footer: 'partials/footer',
-        navbar: 'partials/navbar',
+        footer: 'partials/footer.hbs',
+        navbar: 'partials/navbar.hbs',
       },
     },
   });
 
-  // Global validation pipe
+  // Register multipart support for file uploads (handles multipart/form-data)
+  // Limit per-file size to 10MB to match frontend guidance
+  await app.register(require('@fastify/multipart'), {
+    limits: {
+      fileSize: 10 * 1024 * 1024, // 10 MB
+      files: 5, // max 5 files per upload
+    },
+  });
+
+  // Global validation pipe - map class-validator errors to a field->message object
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      validationError: { target: false, value: false },
+      exceptionFactory: (errors) => {
+        const formatted = errors.reduce((acc, err) => {
+          const constraints = err.constraints ? Object.values(err.constraints) : [];
+          acc[err.property] = constraints.join(', ');
+          return acc;
+        }, {} as Record<string, string>);
+  // Use the first field error as the top-level, human-friendly message
+  const firstMessage = Object.values(formatted)[0] || 'Validation failed';
+  return new BadRequestException({ message: firstMessage, errors: formatted });
+      },
     }),
   );
 

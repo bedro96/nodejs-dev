@@ -10,6 +10,7 @@ import {
   UseGuards,
   Req,
   Render,
+  BadRequestException,
 } from '@nestjs/common';
 import { BlogService } from './blog.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -23,14 +24,184 @@ export class BlogController {
 
   @Post()
   @UseGuards(JwtAuthGuard)
-  async create(
-    @Req() req,
-    @Body() createBlogDto: CreateBlogDto,
-  ) {
-    // Note: File uploads should be handled using @fastify/multipart plugin
-    // For this implementation, files field accepts array of file URLs
-    // In production, implement proper multipart handling with file storage
-    return this.blogService.create(req.user.sub, createBlogDto);
+  async create(@Req() req) {
+    // Handle multipart uploads (files) if present
+    const uploadDir = process.env.UPLOAD_DIR || './uploads';
+    const publicPrefix = '/uploads';
+  const fs = require('fs');
+  const path = require('path');
+  const { v4: uuidv4 } = require('uuid');
+  const { validate } = require('class-validator');
+  // We'll build the DTO manually so multipart fields are present before validation
+  let dtoObj: any = {};
+
+    // Ensure uploadDir exists
+    if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+
+    if (req.isMultipart && req.isMultipart()) {
+      const parts = req.parts();
+      const fileUrls: string[] = [];
+      // Work on a mutable DTO copy so we can attach fields from multipart
+      const dto: any = {};
+      for await (const part of parts) {
+        // file part
+        if (part.file) {
+          const original = part.filename || 'file';
+          const filename = `${Date.now()}-${uuidv4()}-${original}`.replace(/[^a-zA-Z0-9.\-_%]/g, '_');
+          const outPath = path.join(uploadDir, filename);
+          const writeStream = fs.createWriteStream(outPath);
+          part.file.pipe(writeStream);
+          // Wait for finish
+          await new Promise((resolve, reject) => {
+            writeStream.on('finish', resolve);
+            writeStream.on('error', reject);
+          });
+          fileUrls.push(`${publicPrefix}/${filename}`);
+          continue;
+        }
+
+        // field part (non-file) - try multiple property names and fall back to toBuffer()
+        const fieldName = part.fieldname ?? part.field ?? part.name ?? part.fieldName ?? part.fieldKey;
+        if (fieldName) {
+          try {
+            if (typeof part.value === 'string') {
+              dto[fieldName] = part.value;
+            } else if (part.toBuffer) {
+              const buf = await part.toBuffer();
+              dto[fieldName] = buf.toString('utf8');
+            } else if ((part as any).buffer) {
+              dto[fieldName] = ((part as any).buffer).toString('utf8');
+            } else if (part.value !== undefined) {
+              dto[fieldName] = String(part.value);
+            } else {
+              // last resort: try reading stream into buffer
+              const chunks: Buffer[] = [];
+              for await (const chunk of part) {
+                chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
+              }
+              dto[fieldName] = Buffer.concat(chunks).toString('utf8');
+            }
+          } catch (err) {
+            // ignore conversion errors but don't let them crash request
+            dto[fieldName] = undefined;
+          }
+        }
+      }
+
+      if (fileUrls.length) dto.files = fileUrls;
+
+      // Normalize fields to strings to ensure class-validator sees correct types
+      if (dto.title !== undefined && dto.title !== null) dto.title = String(dto.title).trim();
+      if (dto.content !== undefined && dto.content !== null) dto.content = String(dto.content).trim();
+
+      dtoObj = dto;
+    } else {
+      // Non-multipart requests: use req.body
+      dtoObj = req.body || {};
+      if (dtoObj.title !== undefined && dtoObj.title !== null) dtoObj.title = String(dtoObj.title).trim();
+      if (dtoObj.content !== undefined && dtoObj.content !== null) dtoObj.content = String(dtoObj.content).trim();
+    }
+        // coerce/normalize
+        if (typeof dtoObj.title !== 'string') dtoObj.title = String(dtoObj.title ?? '')
+        if (typeof dtoObj.content !== 'string') dtoObj.content = String(dtoObj.content ?? '')
+        // coerce isPublished from many possible representations to boolean
+        const rawPublished = dtoObj.isPublished ?? dtoObj.published ?? dtoObj.is_published ?? null
+        const coerceBoolean = (val: any): boolean => {
+          if (val === undefined || val === null) return false
+          if (typeof val === 'boolean') return val
+          if (typeof val === 'number') return val !== 0
+          if (typeof val === 'string') {
+            const s = val.trim().toLowerCase()
+            if (s === 'true' || s === '1' || s === 'yes' || s === 'on') return true
+            if (s === 'false' || s === '0' || s === 'no' || s === 'off') return false
+            // JSON boolean serialized as string
+            try {
+              const parsedJson = JSON.parse(s)
+              if (typeof parsedJson === 'boolean') return parsedJson
+              if (typeof parsedJson === 'number') return parsedJson !== 0
+            } catch (e) {
+              // ignore
+            }
+          }
+          return false
+        }
+        dtoObj.isPublished = coerceBoolean(rawPublished)
+    // Validate dtoObj using class-validator
+    const dtoInstance = Object.assign(new CreateBlogDto(), dtoObj);
+    const errors = await validate(dtoInstance, { skipMissingProperties: false });
+    if (errors && errors.length) {
+      const formatted = errors.reduce((acc, err) => {
+        const constraints = err.constraints ? Object.values(err.constraints) : [];
+        acc[err.property] = constraints.join(', ');
+        return acc;
+      }, {} as Record<string, string>);
+      const firstMessage = Object.values(formatted)[0] || 'Validation failed';
+      // Debug logging to help diagnose unexpected types from form submission
+      try {
+        console.log('[DEBUG] Blog create validation failed. dtoObj:', {
+          title: dtoObj?.title,
+          titleType: typeof dtoObj?.title,
+          content: dtoObj?.content?.slice ? dtoObj.content.slice(0, 200) : dtoObj?.content,
+          contentType: typeof dtoObj?.content,
+        });
+      } catch (logErr) {
+        console.log('[DEBUG] Could not stringify dtoObj for logging', logErr);
+      }
+      throw new BadRequestException({ message: firstMessage, errors: formatted });
+    }
+
+    return this.blogService.create(req.user.sub, dtoInstance as CreateBlogDto);
+  }
+
+  // Temporary debug endpoint to inspect incoming request shape/types
+  @Post('debug-echo')
+  async debugEcho(@Req() req) {
+    try {
+      if (req.isMultipart && req.isMultipart()) {
+        const parts = req.parts();
+        const fields: Record<string, any> = {};
+        const files: any[] = [];
+        for await (const part of parts) {
+          if (part.file) {
+            files.push({ filename: part.filename, field: part.fieldname ?? part.field ?? part.name });
+            // drain stream
+            part.file.resume();
+            continue;
+          }
+          const name = part.fieldname ?? part.field ?? part.name ?? 'unknown';
+          let value: any = undefined;
+          if (typeof part.value === 'string') value = part.value;
+          else if (part.toBuffer) {
+            const buf = await part.toBuffer();
+            value = buf.toString('utf8');
+          } else if ((part as any).buffer) {
+            value = ((part as any).buffer).toString('utf8');
+          } else {
+            const chunks: Buffer[] = [];
+            for await (const chunk of part) {
+              chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
+            }
+            value = Buffer.concat(chunks).toString('utf8');
+          }
+          fields[name] = { value, type: typeof value };
+        }
+        return { multipart: true, fields, files };
+      }
+
+      // Non-multipart JSON/form-url-encoded
+      const body = req.body || {};
+      return {
+        multipart: false,
+        body,
+        types: {
+          title: typeof body.title,
+          content: typeof body.content,
+          isPublished: typeof body.isPublished,
+        },
+      };
+    } catch (err) {
+      return { error: String(err) };
+    }
   }
 
   @Get()

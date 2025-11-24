@@ -39,7 +39,7 @@ const dataSourceOptions: DataSourceOptions = {
   port: parseInt(process.env.DB_PORT || '5432'),
   username: process.env.DB_USERNAME || 'flask_app_connector',
   password: process.env.DB_PASSWORD || 'Rhrmagml1!',
-  database: process.env.DB_DATABASE || 'nodejs_dev',
+  database: process.env.DB_DATABASE || 'nestjs_prdb',
   entities: [User, Blog, EmailVerification],
   migrations: isProduction
     ? ['dist/database/migrations/*.js']

@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class InitialMigration1763985389211 implements MigrationInterface {
-    name = 'InitialMigration1763985389211'
+export class InitialMigration1763994898844 implements MigrationInterface {
+    name = 'InitialMigration1763994898844'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TABLE "blogs" ("id" uuid NOT NULL, "title" character varying NOT NULL, "content" text NOT NULL, "files" text, "authorId" uuid NOT NULL, "isPublished" boolean NOT NULL DEFAULT true, "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_e113335f11c926da929a625f118" PRIMARY KEY ("id"))`);

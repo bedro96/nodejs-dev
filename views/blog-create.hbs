@@ -48,9 +48,9 @@ document.getElementById('blogForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     
     const formData = new FormData();
-    formData.append('title', document.getElementById('title').value);
-    formData.append('content', document.getElementById('content').value);
-    formData.append('isPublished', document.getElementById('isPublished').checked);
+    formData.append('title', String(document.getElementById('title').value || ''));
+    formData.append('content', String(document.getElementById('content').value || ''));
+    formData.append('isPublished', document.getElementById('isPublished').checked ? 'true' : 'false');
     
     const files = document.getElementById('files').files;
     for (let i = 0; i < files.length; i++) {
