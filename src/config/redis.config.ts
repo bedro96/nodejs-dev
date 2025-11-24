@@ -7,11 +7,17 @@ export class RedisService {
   private client: Redis;
 
   constructor(private configService: ConfigService) {
+    const useTls = this.configService.get('REDIS_SSL') === 'true' || (this.configService.get('REDIS_HOST') || '').includes('.redis.azure.net');
     this.client = new Redis({
       host: this.configService.get('REDIS_HOST') || 'localhost',
       port: +this.configService.get('REDIS_PORT') || 6379,
       password: this.configService.get('REDIS_PASSWORD') || undefined,
       db: +this.configService.get('REDIS_DB') || 0,
+      tls: useTls ? { rejectUnauthorized: false } : undefined,
+      // Prevent unhandled MaxRetriesPerRequestError by increasing or disabling retries
+      maxRetriesPerRequest: this.configService.get('REDIS_MAX_RETRIES') ? parseInt(this.configService.get('REDIS_MAX_RETRIES')) : 20,
+      // Optional: backoff strategy
+      retryStrategy: (times: number) => Math.min(times * 50, 2000),
     });
   }
 

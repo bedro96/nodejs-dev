@@ -17,18 +17,36 @@ export const typeOrmConfig = (
   entities: [User, Blog, EmailVerification],
   synchronize: configService.get('NODE_ENV') === 'development',
   logging: configService.get('NODE_ENV') === 'development',
+  // Use SSL when connecting to managed Azure Database for PostgreSQL
+  ssl:
+    configService.get('DB_SSL') === 'true' || (configService.get('DB_HOST') || '').includes('.postgres.database.azure.com')
+      ? { rejectUnauthorized: false }
+      : false,
+  extra:
+    configService.get('DB_SSL') === 'true' || (configService.get('DB_HOST') || '').includes('.postgres.database.azure.com')
+      ? { ssl: { rejectUnauthorized: false } }
+      : {},
 });
+
+const isProduction = process.env.NODE_ENV === 'production';
+const dbHost = process.env.DB_HOST || 'kunhopostgresql.postgres.database.azure.com';
+const useSsl =
+  process.env.DB_SSL === 'true' || dbHost.includes('.postgres.database.azure.com');
 
 const dataSourceOptions: DataSourceOptions = {
   type: 'postgres',
-  host: process.env.DB_HOST || 'localhost',
+  host: dbHost,
   port: parseInt(process.env.DB_PORT || '5432'),
-  username: process.env.DB_USERNAME || 'postgres',
-  password: process.env.DB_PASSWORD || 'postgres',
+  username: process.env.DB_USERNAME || 'flask_app_connector',
+  password: process.env.DB_PASSWORD || 'Rhrmagml1!',
   database: process.env.DB_DATABASE || 'nodejs_dev',
   entities: [User, Blog, EmailVerification],
-  migrations: ['src/database/migrations/*.ts'],
+  migrations: isProduction
+    ? ['dist/database/migrations/*.js']
+    : ['src/database/migrations/*.ts'],
   synchronize: false,
+  ssl: useSsl ? { rejectUnauthorized: false } : false,
+  extra: useSsl ? { ssl: { rejectUnauthorized: false } } : {},
 };
 
 export default new DataSource(dataSourceOptions);

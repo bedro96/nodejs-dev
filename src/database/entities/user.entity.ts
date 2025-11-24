@@ -1,6 +1,9 @@
+import { v4 as uuidv4 } from 'uuid';
 import {
   Entity,
   Column,
+  BeforeInsert,
+  PrimaryColumn,
   PrimaryGeneratedColumn,
   CreateDateColumn,
   UpdateDateColumn,
@@ -15,8 +18,13 @@ export enum UserRole {
 
 @Entity('users')
 export class User {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryColumn('uuid')
   id: string;
+
+  @BeforeInsert()
+  setId() {
+    if (!this.id) this.id = uuidv4();
+  }
 
   @Column()
   fullName: string;
