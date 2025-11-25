@@ -17,6 +17,12 @@
                     </div>
 
                     <div class="mb-3">
+                        <label for="tags" class="form-label">Tags</label>
+                        <input type="text" class="form-control" id="tags" name="tags" placeholder="Enter tags separated by commas (e.g., javascript, web, tutorial)">
+                        <small class="form-text text-muted">Add hashtags to help others discover your post.</small>
+                    </div>
+
+                    <div class="mb-3">
                         <label for="files" class="form-label">Attachments (Optional)</label>
                         <input type="file" class="form-control" id="files" name="files" multiple accept="image/*,.pdf,.doc,.docx">
                         <small class="form-text text-muted">You can upload up to 5 files. Max 10MB per file.</small>
@@ -51,6 +57,7 @@ document.getElementById('blogForm').addEventListener('submit', async (e) => {
     formData.append('title', String(document.getElementById('title').value || ''));
     formData.append('content', String(document.getElementById('content').value || ''));
     formData.append('isPublished', document.getElementById('isPublished').checked ? 'true' : 'false');
+    formData.append('tags', document.getElementById('tags').value || '');
     
     const files = document.getElementById('files').files;
     for (let i = 0; i < files.length; i++) {

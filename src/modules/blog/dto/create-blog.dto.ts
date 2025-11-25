@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, IsOptional, IsBoolean } from 'class-validator';
+import { IsNotEmpty, IsString, IsOptional, IsBoolean, IsArray } from 'class-validator';
 
 export class CreateBlogDto {
   @IsNotEmpty({ message: 'title should not be empty' })
@@ -11,6 +11,11 @@ export class CreateBlogDto {
 
   @IsOptional()
   files?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tags?: string[];
 
   @IsOptional()
   @IsBoolean()

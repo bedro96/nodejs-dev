@@ -17,6 +17,8 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 import { CreateBlogDto } from './dto/create-blog.dto';
 import { UpdateBlogDto } from './dto/update-blog.dto';
+import { CreateCommentDto } from './dto/create-comment.dto';
+import { UpdateCommentDto } from './dto/update-comment.dto';
 
 @Controller('blog')
 export class BlogController {
@@ -111,6 +113,19 @@ export class BlogController {
     // coerce/normalize
     if (typeof dtoObj.title !== 'string') dtoObj.title = String(dtoObj.title ?? '');
     if (typeof dtoObj.content !== 'string') dtoObj.content = String(dtoObj.content ?? '');
+    // Parse tags from comma-separated string or JSON array
+    if (dtoObj.tags !== undefined && dtoObj.tags !== null) {
+      if (typeof dtoObj.tags === 'string') {
+        try {
+          dtoObj.tags = JSON.parse(dtoObj.tags);
+        } catch {
+          dtoObj.tags = dtoObj.tags
+            .split(',')
+            .map((t: string) => t.trim())
+            .filter((t: string) => t.length > 0);
+        }
+      }
+    }
     // coerce isPublished from many possible representations to boolean
     const rawPublished = dtoObj.isPublished ?? dtoObj.published ?? dtoObj.is_published ?? null;
     const coerceBoolean = (val: any): boolean => {
@@ -262,10 +277,12 @@ export class BlogController {
   @Render('blog-detail')
   async viewBlog(@Param('id') id: string, @Req() req) {
     const blog = await this.blogService.findOne(id);
+    const comments = await this.blogService.getComments(id);
     return {
       title: blog.title,
       user: req.user,
       blog,
+      comments,
     };
   }
 
@@ -280,5 +297,94 @@ export class BlogController {
   async delete(@Param('id') id: string, @Req() req) {
     await this.blogService.delete(id, req.user.sub);
     return { message: 'Blog post deleted successfully' };
+  }
+
+  // Tag-related endpoints
+  @Get('tag/:tagName')
+  @UseGuards(OptionalJwtAuthGuard)
+  @Render('blog-list')
+  async blogsByTag(
+    @Param('tagName') tagName: string,
+    @Query('page') page: string = '1',
+    @Req() req,
+  ) {
+    const { blogs, total } = await this.blogService.findByTag(tagName, +page, 10);
+    return {
+      title: `Blogs tagged with #${tagName}`,
+      user: req.user,
+      blogs,
+      currentPage: +page,
+      totalPages: Math.ceil(total / 10),
+      currentTag: tagName,
+    };
+  }
+
+  @Get('tags/search')
+  @UseGuards(OptionalJwtAuthGuard)
+  @Render('blog-list')
+  async searchByTags(@Query('q') query: string, @Query('page') page: string = '1', @Req() req) {
+    const { blogs, total } = await this.blogService.searchByTags(query || '', +page, 10);
+    return {
+      title: `Search results for "${query}"`,
+      user: req.user,
+      blogs,
+      currentPage: +page,
+      totalPages: Math.ceil(total / 10),
+      searchQuery: query,
+    };
+  }
+
+  @Get('tags/trending')
+  async getTrendingTags() {
+    return this.blogService.getTrendingTags(10);
+  }
+
+  // Edit page
+  @Get(':id/edit-page')
+  @UseGuards(JwtAuthGuard)
+  @Render('blog-edit')
+  async editPage(@Param('id') id: string, @Req() req) {
+    const blog = await this.blogService.findOne(id);
+    if (blog.authorId !== req.user.sub) {
+      throw new BadRequestException('You can only edit your own blog posts');
+    }
+    return {
+      title: 'Edit Blog Post',
+      user: req.user,
+      blog,
+    };
+  }
+
+  // Comment endpoints
+  @Get(':blogId/comments')
+  async getComments(@Param('blogId') blogId: string) {
+    return this.blogService.getComments(blogId);
+  }
+
+  @Post(':blogId/comments')
+  @UseGuards(JwtAuthGuard)
+  async createComment(
+    @Param('blogId') blogId: string,
+    @Req() req,
+    @Body() createCommentDto: CreateCommentDto,
+  ) {
+    return this.blogService.createComment(blogId, req.user.sub, createCommentDto);
+  }
+
+  @Put('comments/:commentId')
+  @UseGuards(JwtAuthGuard)
+  async updateComment(
+    @Param('commentId') commentId: string,
+    @Req() req,
+    @Body() updateCommentDto: UpdateCommentDto,
+  ) {
+    return this.blogService.updateComment(commentId, req.user.sub, updateCommentDto);
+  }
+
+  @Delete('comments/:commentId')
+  @UseGuards(JwtAuthGuard)
+  async deleteComment(@Param('commentId') commentId: string, @Req() req) {
+    await this.blogService.deleteComment(commentId, req.user.sub);
+    return { message: 'Comment deleted successfully' };
   }
 }
