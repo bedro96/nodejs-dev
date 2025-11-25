@@ -1,14 +1,4 @@
-import {
-  Controller,
-  Post,
-  Body,
-  Get,
-  Query,
-  Res,
-  UseGuards,
-  Req,
-  Redirect,
-} from '@nestjs/common';
+import { Controller, Post, Body, Get, Query, Res, UseGuards, Req, Redirect } from '@nestjs/common';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { ConfigService } from '@nestjs/config';
 import { AuthService } from './auth.service';
@@ -29,10 +19,7 @@ export class AuthController {
   }
 
   @Post('login')
-  async login(
-    @Body() loginDto: LoginDto,
-    @Res({ passthrough: true }) reply: FastifyReply,
-  ) {
+  async login(@Body() loginDto: LoginDto, @Res({ passthrough: true }) reply: FastifyReply) {
     const result = await this.authService.login(loginDto);
 
     // Set JWT in cookie
@@ -63,10 +50,7 @@ export class AuthController {
 
   @Post('logout')
   @UseGuards(JwtAuthGuard)
-  async logout(
-    @Req() req: FastifyRequest,
-    @Res({ passthrough: true }) reply: FastifyReply,
-  ) {
+  async logout(@Req() req: FastifyRequest, @Res({ passthrough: true }) reply: FastifyReply) {
     const user = req['user'];
     await this.authService.logout(user.sub);
 

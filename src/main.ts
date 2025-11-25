@@ -7,10 +7,7 @@ import fastifyStatic from '@fastify/static';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestFastifyApplication>(
-    AppModule,
-    new FastifyAdapter(),
-  );
+  const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter());
 
   // Register cookie support
   await app.register(fastifyCookie, {
@@ -34,16 +31,15 @@ async function bootstrap() {
 
   // Register view engine with Handlebars
   const handlebars = require('handlebars');
-  
+
   // Register Handlebars helpers
   handlebars.registerHelper('eq', (a, b) => a === b);
   handlebars.registerHelper('gt', (a, b) => a > b);
   handlebars.registerHelper('add', (a, b) => a + b);
   handlebars.registerHelper('subtract', (a, b) => a - b);
-  handlebars.registerHelper('times', function(n, block) {
+  handlebars.registerHelper('times', function (n, block) {
     let accum = '';
-    for(let i = 1; i <= n; ++i)
-      accum += block.fn(i);
+    for (let i = 1; i <= n; ++i) accum += block.fn(i);
     return accum;
   });
   handlebars.registerHelper('substring', (str, start, end) => {
@@ -91,14 +87,17 @@ async function bootstrap() {
       transform: true,
       validationError: { target: false, value: false },
       exceptionFactory: (errors) => {
-        const formatted = errors.reduce((acc, err) => {
-          const constraints = err.constraints ? Object.values(err.constraints) : [];
-          acc[err.property] = constraints.join(', ');
-          return acc;
-        }, {} as Record<string, string>);
-  // Use the first field error as the top-level, human-friendly message
-  const firstMessage = Object.values(formatted)[0] || 'Validation failed';
-  return new BadRequestException({ message: firstMessage, errors: formatted });
+        const formatted = errors.reduce(
+          (acc, err) => {
+            const constraints = err.constraints ? Object.values(err.constraints) : [];
+            acc[err.property] = constraints.join(', ');
+            return acc;
+          },
+          {} as Record<string, string>,
+        );
+        // Use the first field error as the top-level, human-friendly message
+        const firstMessage = Object.values(formatted)[0] || 'Validation failed';
+        return new BadRequestException({ message: firstMessage, errors: formatted });
       },
     }),
   );

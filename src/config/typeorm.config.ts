@@ -5,9 +5,7 @@ import { User } from '../database/entities/user.entity';
 import { Blog } from '../database/entities/blog.entity';
 import { EmailVerification } from '../database/entities/email-verification.entity';
 
-export const typeOrmConfig = (
-  configService: ConfigService,
-): TypeOrmModuleOptions => ({
+export const typeOrmConfig = (configService: ConfigService): TypeOrmModuleOptions => ({
   type: 'postgres',
   host: configService.get('DB_HOST'),
   port: +configService.get('DB_PORT'),
@@ -19,19 +17,20 @@ export const typeOrmConfig = (
   logging: configService.get('NODE_ENV') === 'development',
   // Use SSL when connecting to managed Azure Database for PostgreSQL
   ssl:
-    configService.get('DB_SSL') === 'true' || (configService.get('DB_HOST') || '').includes('.postgres.database.azure.com')
+    configService.get('DB_SSL') === 'true' ||
+    (configService.get('DB_HOST') || '').includes('.postgres.database.azure.com')
       ? { rejectUnauthorized: false }
       : false,
   extra:
-    configService.get('DB_SSL') === 'true' || (configService.get('DB_HOST') || '').includes('.postgres.database.azure.com')
+    configService.get('DB_SSL') === 'true' ||
+    (configService.get('DB_HOST') || '').includes('.postgres.database.azure.com')
       ? { ssl: { rejectUnauthorized: false } }
       : {},
 });
 
 const isProduction = process.env.NODE_ENV === 'production';
 const dbHost = process.env.DB_HOST || 'kunhopostgresql.postgres.database.azure.com';
-const useSsl =
-  process.env.DB_SSL === 'true' || dbHost.includes('.postgres.database.azure.com');
+const useSsl = process.env.DB_SSL === 'true' || dbHost.includes('.postgres.database.azure.com');
 
 const dataSourceOptions: DataSourceOptions = {
   type: 'postgres',
@@ -41,9 +40,7 @@ const dataSourceOptions: DataSourceOptions = {
   password: process.env.DB_PASSWORD || 'Rhrmagml1!',
   database: process.env.DB_DATABASE || 'nestjs_prdb',
   entities: [User, Blog, EmailVerification],
-  migrations: isProduction
-    ? ['dist/database/migrations/*.js']
-    : ['src/database/migrations/*.ts'],
+  migrations: isProduction ? ['dist/database/migrations/*.js'] : ['src/database/migrations/*.ts'],
   synchronize: false,
   ssl: useSsl ? { rejectUnauthorized: false } : false,
   extra: useSsl ? { ssl: { rejectUnauthorized: false } } : {},
