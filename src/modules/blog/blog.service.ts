@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In } from 'typeorm';
+import { Repository, In, IsNull } from 'typeorm';
 import { Blog } from '../../database/entities/blog.entity';
 import { Tag } from '../../database/entities/tag.entity';
 import { Comment } from '../../database/entities/comment.entity';
@@ -191,7 +191,7 @@ export class BlogService {
   // Comment methods
   async getComments(blogId: string): Promise<Comment[]> {
     return await this.commentRepository.find({
-      where: { blogId, parentId: null as unknown as string },
+      where: { blogId, parentId: IsNull() },
       relations: ['author', 'replies', 'replies.author'],
       order: { createdAt: 'DESC' },
     });
