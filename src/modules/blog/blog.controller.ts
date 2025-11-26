@@ -17,6 +17,8 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 import { CreateBlogDto } from './dto/create-blog.dto';
 import { UpdateBlogDto } from './dto/update-blog.dto';
+import { CreateCommentDto } from './dto/create-comment.dto';
+import { UpdateCommentDto } from './dto/update-comment.dto';
 
 @Controller('blog')
 export class BlogController {
@@ -28,12 +30,12 @@ export class BlogController {
     // Handle multipart uploads (files) if present
     const uploadDir = process.env.UPLOAD_DIR || './uploads';
     const publicPrefix = '/uploads';
-  const fs = require('fs');
-  const path = require('path');
-  const { v4: uuidv4 } = require('uuid');
-  const { validate } = require('class-validator');
-  // We'll build the DTO manually so multipart fields are present before validation
-  let dtoObj: any = {};
+    const fs = require('fs');
+    const path = require('path');
+    const { v4: uuidv4 } = require('uuid');
+    const { validate } = require('class-validator');
+    // We'll build the DTO manually so multipart fields are present before validation
+    let dtoObj: any = {};
 
     // Ensure uploadDir exists
     if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
@@ -47,7 +49,10 @@ export class BlogController {
         // file part
         if (part.file) {
           const original = part.filename || 'file';
-          const filename = `${Date.now()}-${uuidv4()}-${original}`.replace(/[^a-zA-Z0-9.\-_%]/g, '_');
+          const filename = `${Date.now()}-${uuidv4()}-${original}`.replace(
+            /[^a-zA-Z0-9.\-_%]/g,
+            '_',
+          );
           const outPath = path.join(uploadDir, filename);
           const writeStream = fs.createWriteStream(outPath);
           part.file.pipe(writeStream);
@@ -61,7 +66,8 @@ export class BlogController {
         }
 
         // field part (non-file) - try multiple property names and fall back to toBuffer()
-        const fieldName = part.fieldname ?? part.field ?? part.name ?? part.fieldName ?? part.fieldKey;
+        const fieldName =
+          part.fieldname ?? part.field ?? part.name ?? part.fieldName ?? part.fieldKey;
         if (fieldName) {
           try {
             if (typeof part.value === 'string') {
@@ -70,7 +76,7 @@ export class BlogController {
               const buf = await part.toBuffer();
               dto[fieldName] = buf.toString('utf8');
             } else if ((part as any).buffer) {
-              dto[fieldName] = ((part as any).buffer).toString('utf8');
+              dto[fieldName] = (part as any).buffer.toString('utf8');
             } else if (part.value !== undefined) {
               dto[fieldName] = String(part.value);
             } else {
@@ -92,49 +98,68 @@ export class BlogController {
 
       // Normalize fields to strings to ensure class-validator sees correct types
       if (dto.title !== undefined && dto.title !== null) dto.title = String(dto.title).trim();
-      if (dto.content !== undefined && dto.content !== null) dto.content = String(dto.content).trim();
+      if (dto.content !== undefined && dto.content !== null)
+        dto.content = String(dto.content).trim();
 
       dtoObj = dto;
     } else {
       // Non-multipart requests: use req.body
       dtoObj = req.body || {};
-      if (dtoObj.title !== undefined && dtoObj.title !== null) dtoObj.title = String(dtoObj.title).trim();
-      if (dtoObj.content !== undefined && dtoObj.content !== null) dtoObj.content = String(dtoObj.content).trim();
+      if (dtoObj.title !== undefined && dtoObj.title !== null)
+        dtoObj.title = String(dtoObj.title).trim();
+      if (dtoObj.content !== undefined && dtoObj.content !== null)
+        dtoObj.content = String(dtoObj.content).trim();
     }
-        // coerce/normalize
-        if (typeof dtoObj.title !== 'string') dtoObj.title = String(dtoObj.title ?? '')
-        if (typeof dtoObj.content !== 'string') dtoObj.content = String(dtoObj.content ?? '')
-        // coerce isPublished from many possible representations to boolean
-        const rawPublished = dtoObj.isPublished ?? dtoObj.published ?? dtoObj.is_published ?? null
-        const coerceBoolean = (val: any): boolean => {
-          if (val === undefined || val === null) return false
-          if (typeof val === 'boolean') return val
-          if (typeof val === 'number') return val !== 0
-          if (typeof val === 'string') {
-            const s = val.trim().toLowerCase()
-            if (s === 'true' || s === '1' || s === 'yes' || s === 'on') return true
-            if (s === 'false' || s === '0' || s === 'no' || s === 'off') return false
-            // JSON boolean serialized as string
-            try {
-              const parsedJson = JSON.parse(s)
-              if (typeof parsedJson === 'boolean') return parsedJson
-              if (typeof parsedJson === 'number') return parsedJson !== 0
-            } catch (e) {
-              // ignore
-            }
-          }
-          return false
+    // coerce/normalize
+    if (typeof dtoObj.title !== 'string') dtoObj.title = String(dtoObj.title ?? '');
+    if (typeof dtoObj.content !== 'string') dtoObj.content = String(dtoObj.content ?? '');
+    // Parse tags from comma-separated string or JSON array
+    if (dtoObj.tags !== undefined && dtoObj.tags !== null) {
+      if (typeof dtoObj.tags === 'string') {
+        try {
+          dtoObj.tags = JSON.parse(dtoObj.tags);
+        } catch {
+          dtoObj.tags = dtoObj.tags
+            .split(',')
+            .map((t: string) => t.trim())
+            .filter((t: string) => t.length > 0);
         }
-        dtoObj.isPublished = coerceBoolean(rawPublished)
+      }
+    }
+    // coerce isPublished from many possible representations to boolean
+    const rawPublished = dtoObj.isPublished ?? dtoObj.published ?? dtoObj.is_published ?? null;
+    const coerceBoolean = (val: any): boolean => {
+      if (val === undefined || val === null) return false;
+      if (typeof val === 'boolean') return val;
+      if (typeof val === 'number') return val !== 0;
+      if (typeof val === 'string') {
+        const s = val.trim().toLowerCase();
+        if (s === 'true' || s === '1' || s === 'yes' || s === 'on') return true;
+        if (s === 'false' || s === '0' || s === 'no' || s === 'off') return false;
+        // JSON boolean serialized as string
+        try {
+          const parsedJson = JSON.parse(s);
+          if (typeof parsedJson === 'boolean') return parsedJson;
+          if (typeof parsedJson === 'number') return parsedJson !== 0;
+        } catch (e) {
+          // ignore
+        }
+      }
+      return false;
+    };
+    dtoObj.isPublished = coerceBoolean(rawPublished);
     // Validate dtoObj using class-validator
     const dtoInstance = Object.assign(new CreateBlogDto(), dtoObj);
     const errors = await validate(dtoInstance, { skipMissingProperties: false });
     if (errors && errors.length) {
-      const formatted = errors.reduce((acc, err) => {
-        const constraints = err.constraints ? Object.values(err.constraints) : [];
-        acc[err.property] = constraints.join(', ');
-        return acc;
-      }, {} as Record<string, string>);
+      const formatted = errors.reduce(
+        (acc, err) => {
+          const constraints = err.constraints ? Object.values(err.constraints) : [];
+          acc[err.property] = constraints.join(', ');
+          return acc;
+        },
+        {} as Record<string, string>,
+      );
       const firstMessage = Object.values(formatted)[0] || 'Validation failed';
       // Debug logging to help diagnose unexpected types from form submission
       try {
@@ -163,7 +188,10 @@ export class BlogController {
         const files: any[] = [];
         for await (const part of parts) {
           if (part.file) {
-            files.push({ filename: part.filename, field: part.fieldname ?? part.field ?? part.name });
+            files.push({
+              filename: part.filename,
+              field: part.fieldname ?? part.field ?? part.name,
+            });
             // drain stream
             part.file.resume();
             continue;
@@ -175,7 +203,7 @@ export class BlogController {
             const buf = await part.toBuffer();
             value = buf.toString('utf8');
           } else if ((part as any).buffer) {
-            value = ((part as any).buffer).toString('utf8');
+            value = (part as any).buffer.toString('utf8');
           } else {
             const chunks: Buffer[] = [];
             for await (const chunk of part) {
@@ -249,20 +277,18 @@ export class BlogController {
   @Render('blog-detail')
   async viewBlog(@Param('id') id: string, @Req() req) {
     const blog = await this.blogService.findOne(id);
+    const comments = await this.blogService.getComments(id);
     return {
       title: blog.title,
       user: req.user,
       blog,
+      comments,
     };
   }
 
   @Put(':id')
   @UseGuards(JwtAuthGuard)
-  async update(
-    @Param('id') id: string,
-    @Req() req,
-    @Body() updateBlogDto: UpdateBlogDto,
-  ) {
+  async update(@Param('id') id: string, @Req() req, @Body() updateBlogDto: UpdateBlogDto) {
     return this.blogService.update(id, req.user.sub, updateBlogDto);
   }
 
@@ -271,5 +297,94 @@ export class BlogController {
   async delete(@Param('id') id: string, @Req() req) {
     await this.blogService.delete(id, req.user.sub);
     return { message: 'Blog post deleted successfully' };
+  }
+
+  // Tag-related endpoints
+  @Get('tag/:tagName')
+  @UseGuards(OptionalJwtAuthGuard)
+  @Render('blog-list')
+  async blogsByTag(
+    @Param('tagName') tagName: string,
+    @Query('page') page: string = '1',
+    @Req() req,
+  ) {
+    const { blogs, total } = await this.blogService.findByTag(tagName, +page, 10);
+    return {
+      title: `Blogs tagged with #${tagName}`,
+      user: req.user,
+      blogs,
+      currentPage: +page,
+      totalPages: Math.ceil(total / 10),
+      currentTag: tagName,
+    };
+  }
+
+  @Get('tags/search')
+  @UseGuards(OptionalJwtAuthGuard)
+  @Render('blog-list')
+  async searchByTags(@Query('q') query: string, @Query('page') page: string = '1', @Req() req) {
+    const { blogs, total } = await this.blogService.searchByTags(query || '', +page, 10);
+    return {
+      title: `Search results for "${query}"`,
+      user: req.user,
+      blogs,
+      currentPage: +page,
+      totalPages: Math.ceil(total / 10),
+      searchQuery: query,
+    };
+  }
+
+  @Get('tags/trending')
+  async getTrendingTags() {
+    return this.blogService.getTrendingTags(10);
+  }
+
+  // Edit page
+  @Get(':id/edit-page')
+  @UseGuards(JwtAuthGuard)
+  @Render('blog-edit')
+  async editPage(@Param('id') id: string, @Req() req) {
+    const blog = await this.blogService.findOne(id);
+    if (blog.authorId !== req.user.sub) {
+      throw new BadRequestException('You can only edit your own blog posts');
+    }
+    return {
+      title: 'Edit Blog Post',
+      user: req.user,
+      blog,
+    };
+  }
+
+  // Comment endpoints
+  @Get(':blogId/comments')
+  async getComments(@Param('blogId') blogId: string) {
+    return this.blogService.getComments(blogId);
+  }
+
+  @Post(':blogId/comments')
+  @UseGuards(JwtAuthGuard)
+  async createComment(
+    @Param('blogId') blogId: string,
+    @Req() req,
+    @Body() createCommentDto: CreateCommentDto,
+  ) {
+    return this.blogService.createComment(blogId, req.user.sub, createCommentDto);
+  }
+
+  @Put('comments/:commentId')
+  @UseGuards(JwtAuthGuard)
+  async updateComment(
+    @Param('commentId') commentId: string,
+    @Req() req,
+    @Body() updateCommentDto: UpdateCommentDto,
+  ) {
+    return this.blogService.updateComment(commentId, req.user.sub, updateCommentDto);
+  }
+
+  @Delete('comments/:commentId')
+  @UseGuards(JwtAuthGuard)
+  async deleteComment(@Param('commentId') commentId: string, @Req() req) {
+    await this.blogService.deleteComment(commentId, req.user.sub);
+    return { message: 'Comment deleted successfully' };
   }
 }

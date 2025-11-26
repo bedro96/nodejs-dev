@@ -13,7 +13,10 @@ export class AdminService {
     private blogRepository: Repository<Blog>,
   ) {}
 
-  async getAllUsers(page: number = 1, limit: number = 20): Promise<{ users: User[]; total: number }> {
+  async getAllUsers(
+    page: number = 1,
+    limit: number = 20,
+  ): Promise<{ users: User[]; total: number }> {
     const [users, total] = await this.userRepository.findAndCount({
       order: { createdAt: 'DESC' },
       skip: (page - 1) * limit,
@@ -53,7 +56,10 @@ export class AdminService {
     await this.userRepository.remove(user);
   }
 
-  async getAllBlogs(page: number = 1, limit: number = 20): Promise<{ blogs: Blog[]; total: number }> {
+  async getAllBlogs(
+    page: number = 1,
+    limit: number = 20,
+  ): Promise<{ blogs: Blog[]; total: number }> {
     const [blogs, total] = await this.blogRepository.findAndCount({
       relations: ['author'],
       order: { createdAt: 'DESC' },

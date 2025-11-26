@@ -21,11 +21,11 @@ export class UserService {
 
   async updateProfile(userId: string, updateProfileDto: UpdateProfileDto): Promise<User> {
     const user = await this.findById(userId);
-    
+
     if (updateProfileDto.fullName) {
       user.fullName = updateProfileDto.fullName;
     }
-    
+
     if (updateProfileDto.phoneNumber) {
       user.phoneNumber = updateProfileDto.phoneNumber;
     }

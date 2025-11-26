@@ -6,10 +6,15 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
+  ManyToMany,
+  OneToMany,
   JoinColumn,
+  JoinTable,
 } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import { User } from './user.entity';
+import { Tag } from './tag.entity';
+import { Comment } from './comment.entity';
 
 @Entity('blogs')
 export class Blog {
@@ -39,6 +44,17 @@ export class Blog {
 
   @Column({ default: true })
   isPublished: boolean;
+
+  @ManyToMany(() => Tag, (tag) => tag.blogs, { cascade: true })
+  @JoinTable({
+    name: 'blog_tags',
+    joinColumn: { name: 'blogId', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'tagId', referencedColumnName: 'id' },
+  })
+  tags: Tag[];
+
+  @OneToMany(() => Comment, (comment) => comment.blog)
+  comments: Comment[];
 
   @CreateDateColumn()
   createdAt: Date;
