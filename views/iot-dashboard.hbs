@@ -356,23 +356,34 @@
     }
     
     function refreshDevices() {
-        // Simulate status changes for some devices
-        devices.forEach((device, i) => {
-            if (Math.random() < 0.05) {
-                const oldStatus = device.status;
-                device.status = getRandomStatus();
-                device.temperature = (20 + Math.random() * 15).toFixed(1);
-                device.humidity = (40 + Math.random() * 30).toFixed(0);
-                device.lastSeen = new Date().toISOString();
-                
-                // Update pixel
+        // Efficient update: Only update ~50 random devices per refresh (5% of 1000)
+        // This avoids iterating through all 1000 devices every time
+        const updateCount = 50;
+        const indicesToUpdate = new Set();
+        
+        // Generate random indices to update
+        while (indicesToUpdate.size < updateCount) {
+            indicesToUpdate.add(Math.floor(Math.random() * TOTAL_DEVICES));
+        }
+        
+        // Update only selected devices
+        indicesToUpdate.forEach(i => {
+            const device = devices[i];
+            const oldStatus = device.status;
+            device.status = getRandomStatus();
+            device.temperature = (20 + Math.random() * 15).toFixed(1);
+            device.humidity = (40 + Math.random() * 30).toFixed(0);
+            device.lastSeen = new Date().toISOString();
+            
+            // Update pixel only if status changed
+            if (oldStatus !== device.status) {
                 const pixel = document.querySelector(`.device-pixel[data-index="${i}"]`);
                 if (pixel) {
                     pixel.className = `device-pixel ${device.status}`;
                 }
                 
                 // Generate alerts for status changes
-                if (oldStatus !== device.status && device.status === 'offline') {
+                if (device.status === 'offline') {
                     addAlert(`Device ${device.id} went offline`, 'critical');
                 } else if (device.status === 'warning') {
                     addAlert(`Device ${device.id} temperature: ${device.temperature}°C`, 'warning');
@@ -482,8 +493,8 @@
         initCharts();
         updateTime();
         
-        // Auto-refresh every 3 seconds
-        setInterval(refreshDevices, 3000);
+        // Auto-refresh every 5 seconds (optimized for performance)
+        setInterval(refreshDevices, 5000);
         setInterval(updateTime, 1000);
         
         // Add initial alerts
