@@ -1,0 +1,493 @@
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="bi bi-cpu" style="font-size: 1.5rem;"></i> IoT Device Monitor</h1>
+                <p class="text-muted mb-0">Real-time monitoring of 1,000 simulated IoT devices</p>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <span class="badge bg-dark" id="currentTime" style="font-size: 0.75rem;"></span>
+                <button class="btn btn-sm btn-outline-primary" onclick="refreshDevices()">
+                    <i class="bi bi-arrow-clockwise" style="font-size: 0.8rem;"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Status Summary Cards -->
+<div class="row mb-3">
+    <div class="col-md-3 col-sm-6 mb-2">
+        <div class="card border-0 bg-gradient" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+            <div class="card-body py-2 text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0 small">Online</h6>
+                        <h4 class="mb-0" id="onlineCount">0</h4>
+                    </div>
+                    <i class="bi bi-check-circle" style="font-size: 1.5rem; opacity: 0.7;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-2">
+        <div class="card border-0 bg-gradient" style="background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);">
+            <div class="card-body py-2 text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0 small">Warning</h6>
+                        <h4 class="mb-0" id="warningCount">0</h4>
+                    </div>
+                    <i class="bi bi-exclamation-triangle" style="font-size: 1.5rem; opacity: 0.7;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-2">
+        <div class="card border-0 bg-gradient" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+            <div class="card-body py-2 text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0 small">Offline</h6>
+                        <h4 class="mb-0" id="offlineCount">0</h4>
+                    </div>
+                    <i class="bi bi-x-circle" style="font-size: 1.5rem; opacity: 0.7;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-2">
+        <div class="card border-0 bg-gradient" style="background: linear-gradient(135deg, #6c757d 0%, #495057 100%);">
+            <div class="card-body py-2 text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0 small">Maintenance</h6>
+                        <h4 class="mb-0" id="maintenanceCount">0</h4>
+                    </div>
+                    <i class="bi bi-tools" style="font-size: 1.5rem; opacity: 0.7;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Dashboard Grid -->
+<div class="row">
+    <!-- Device Pixel Grid -->
+    <div class="col-lg-8 mb-3">
+        <div class="card">
+            <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-grid-3x3-gap" style="font-size: 0.9rem;"></i> Device Grid (1,000 Devices)</h5>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="badge bg-success" style="font-size: 0.65rem;">● Online</span>
+                    <span class="badge bg-warning" style="font-size: 0.65rem;">● Warning</span>
+                    <span class="badge bg-danger" style="font-size: 0.65rem;">● Offline</span>
+                    <span class="badge bg-secondary" style="font-size: 0.65rem;">● Maint</span>
+                </div>
+            </div>
+            <div class="card-body p-2">
+                <div id="deviceGrid" class="device-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Side Panel -->
+    <div class="col-lg-4">
+        <!-- System Health -->
+        <div class="card mb-3">
+            <div class="card-header py-2">
+                <h5 class="mb-0"><i class="bi bi-heart-pulse" style="font-size: 0.9rem;"></i> System Health</h5>
+            </div>
+            <div class="card-body py-2">
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between small">
+                        <span>Network Latency</span>
+                        <span id="latencyValue">--ms</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-success" id="latencyBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between small">
+                        <span>CPU Usage</span>
+                        <span id="cpuValue">--%</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-info" id="cpuBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between small">
+                        <span>Memory Usage</span>
+                        <span id="memoryValue">--%</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-warning" id="memoryBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Data Throughput</span>
+                        <span id="throughputValue">--MB/s</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-primary" id="throughputBar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Device Stats Chart (Grafana-style) -->
+        <div class="card mb-3">
+            <div class="card-header py-2">
+                <h5 class="mb-0"><i class="bi bi-graph-up" style="font-size: 0.9rem;"></i> Activity Timeline</h5>
+            </div>
+            <div class="card-body p-2">
+                <canvas id="activityChart" height="120"></canvas>
+            </div>
+        </div>
+
+        <!-- Device Type Distribution -->
+        <div class="card mb-3">
+            <div class="card-header py-2">
+                <h5 class="mb-0"><i class="bi bi-pie-chart" style="font-size: 0.9rem;"></i> Device Types</h5>
+            </div>
+            <div class="card-body p-2">
+                <canvas id="deviceTypeChart" height="120"></canvas>
+            </div>
+        </div>
+
+        <!-- Recent Alerts -->
+        <div class="card">
+            <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-bell" style="font-size: 0.9rem;"></i> Recent Alerts</h5>
+                <span class="badge bg-danger" id="alertCount" style="font-size: 0.65rem;">0</span>
+            </div>
+            <div class="card-body p-0">
+                <div id="alertList" class="alert-list" style="max-height: 150px; overflow-y: auto;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Device Details Modal -->
+<div class="modal fade" id="deviceModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h6 class="modal-title"><i class="bi bi-cpu" style="font-size: 0.85rem;"></i> Device Details</h6>
+                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body py-2" id="deviceDetails">
+                <!-- Device details populated by JS -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .device-grid {
+        display: grid;
+        grid-template-columns: repeat(50, 1fr);
+        gap: 1px;
+        background-color: #1a1a2e;
+        padding: 8px;
+        border-radius: 6px;
+    }
+    
+    .device-pixel {
+        width: 100%;
+        padding-bottom: 100%;
+        border-radius: 1px;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        position: relative;
+    }
+    
+    .device-pixel:hover {
+        transform: scale(1.8);
+        z-index: 10;
+        box-shadow: 0 0 6px rgba(255,255,255,0.5);
+    }
+    
+    .device-pixel.online { background-color: #28a745; }
+    .device-pixel.warning { background-color: #ffc107; animation: pulse 1.5s infinite; }
+    .device-pixel.offline { background-color: #dc3545; }
+    .device-pixel.maintenance { background-color: #6c757d; }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+    
+    .alert-list .alert-item {
+        padding: 6px 10px;
+        border-bottom: 1px solid #eee;
+        font-size: 0.75rem;
+    }
+    
+    .alert-list .alert-item:last-child {
+        border-bottom: none;
+    }
+    
+    .alert-item.critical { border-left: 3px solid #dc3545; }
+    .alert-item.warning { border-left: 3px solid #ffc107; }
+    .alert-item.info { border-left: 3px solid #0dcaf0; }
+
+    /* Grafana-style dark theme for charts */
+    .card {
+        border-radius: 6px;
+    }
+    
+    .progress {
+        background-color: #e9ecef;
+        border-radius: 3px;
+    }
+</style>
+
+<!-- Chart.js for Grafana-style charts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script>
+    // Device simulation data
+    const TOTAL_DEVICES = 1000;
+    let devices = [];
+    let activityChart = null;
+    let deviceTypeChart = null;
+    let alerts = [];
+    
+    // Device types
+    const DEVICE_TYPES = ['Sensor', 'Gateway', 'Controller', 'Actuator', 'Camera'];
+    const DEVICE_LOCATIONS = ['Building A', 'Building B', 'Factory Floor', 'Warehouse', 'External'];
+    
+    // Initialize devices
+    function initDevices() {
+        devices = [];
+        for (let i = 0; i < TOTAL_DEVICES; i++) {
+            devices.push({
+                id: `DEV-${String(i + 1).padStart(4, '0')}`,
+                type: DEVICE_TYPES[Math.floor(Math.random() * DEVICE_TYPES.length)],
+                location: DEVICE_LOCATIONS[Math.floor(Math.random() * DEVICE_LOCATIONS.length)],
+                status: getRandomStatus(),
+                temperature: (20 + Math.random() * 15).toFixed(1),
+                humidity: (40 + Math.random() * 30).toFixed(0),
+                lastSeen: new Date(Date.now() - Math.random() * 300000).toISOString()
+            });
+        }
+        renderDeviceGrid();
+        updateStats();
+    }
+    
+    function getRandomStatus() {
+        const rand = Math.random();
+        if (rand < 0.85) return 'online';
+        if (rand < 0.92) return 'warning';
+        if (rand < 0.97) return 'offline';
+        return 'maintenance';
+    }
+    
+    function renderDeviceGrid() {
+        const grid = document.getElementById('deviceGrid');
+        grid.innerHTML = '';
+        
+        devices.forEach((device, index) => {
+            const pixel = document.createElement('div');
+            pixel.className = `device-pixel ${device.status}`;
+            pixel.dataset.index = index;
+            pixel.addEventListener('click', () => showDeviceDetails(index));
+            grid.appendChild(pixel);
+        });
+    }
+    
+    function updateStats() {
+        const counts = { online: 0, warning: 0, offline: 0, maintenance: 0 };
+        devices.forEach(d => counts[d.status]++);
+        
+        document.getElementById('onlineCount').textContent = counts.online;
+        document.getElementById('warningCount').textContent = counts.warning;
+        document.getElementById('offlineCount').textContent = counts.offline;
+        document.getElementById('maintenanceCount').textContent = counts.maintenance;
+        
+        // Update system health metrics
+        const latency = Math.floor(Math.random() * 50) + 10;
+        const cpu = Math.floor(Math.random() * 40) + 30;
+        const memory = Math.floor(Math.random() * 30) + 45;
+        const throughput = (Math.random() * 50 + 20).toFixed(1);
+        
+        document.getElementById('latencyValue').textContent = `${latency}ms`;
+        document.getElementById('latencyBar').style.width = `${Math.min(latency, 100)}%`;
+        document.getElementById('latencyBar').className = `progress-bar ${latency > 50 ? 'bg-warning' : 'bg-success'}`;
+        
+        document.getElementById('cpuValue').textContent = `${cpu}%`;
+        document.getElementById('cpuBar').style.width = `${cpu}%`;
+        document.getElementById('cpuBar').className = `progress-bar ${cpu > 70 ? 'bg-danger' : 'bg-info'}`;
+        
+        document.getElementById('memoryValue').textContent = `${memory}%`;
+        document.getElementById('memoryBar').style.width = `${memory}%`;
+        document.getElementById('memoryBar').className = `progress-bar ${memory > 80 ? 'bg-danger' : 'bg-warning'}`;
+        
+        document.getElementById('throughputValue').textContent = `${throughput}MB/s`;
+        document.getElementById('throughputBar').style.width = `${(throughput / 70) * 100}%`;
+    }
+    
+    function showDeviceDetails(index) {
+        const device = devices[index];
+        const modal = new bootstrap.Modal(document.getElementById('deviceModal'));
+        
+        document.getElementById('deviceDetails').innerHTML = `
+            <table class="table table-sm table-borderless mb-0" style="font-size: 0.8rem;">
+                <tr><td class="text-muted">ID:</td><td><strong>${device.id}</strong></td></tr>
+                <tr><td class="text-muted">Type:</td><td>${device.type}</td></tr>
+                <tr><td class="text-muted">Location:</td><td>${device.location}</td></tr>
+                <tr><td class="text-muted">Status:</td><td><span class="badge bg-${getStatusColor(device.status)}">${device.status}</span></td></tr>
+                <tr><td class="text-muted">Temp:</td><td>${device.temperature}°C</td></tr>
+                <tr><td class="text-muted">Humidity:</td><td>${device.humidity}%</td></tr>
+                <tr><td class="text-muted">Last Seen:</td><td>${new Date(device.lastSeen).toLocaleTimeString()}</td></tr>
+            </table>
+        `;
+        
+        modal.show();
+    }
+    
+    function getStatusColor(status) {
+        const colors = { online: 'success', warning: 'warning', offline: 'danger', maintenance: 'secondary' };
+        return colors[status] || 'secondary';
+    }
+    
+    function refreshDevices() {
+        // Simulate status changes for some devices
+        devices.forEach((device, i) => {
+            if (Math.random() < 0.05) {
+                const oldStatus = device.status;
+                device.status = getRandomStatus();
+                device.temperature = (20 + Math.random() * 15).toFixed(1);
+                device.humidity = (40 + Math.random() * 30).toFixed(0);
+                device.lastSeen = new Date().toISOString();
+                
+                // Update pixel
+                const pixel = document.querySelector(`.device-pixel[data-index="${i}"]`);
+                if (pixel) {
+                    pixel.className = `device-pixel ${device.status}`;
+                }
+                
+                // Generate alerts for status changes
+                if (oldStatus !== device.status && device.status === 'offline') {
+                    addAlert(`Device ${device.id} went offline`, 'critical');
+                } else if (device.status === 'warning') {
+                    addAlert(`Device ${device.id} temperature: ${device.temperature}°C`, 'warning');
+                }
+            }
+        });
+        
+        updateStats();
+        updateActivityChart();
+    }
+    
+    function addAlert(message, severity) {
+        alerts.unshift({ message, severity, time: new Date() });
+        if (alerts.length > 10) alerts.pop();
+        
+        const alertList = document.getElementById('alertList');
+        alertList.innerHTML = alerts.map(a => `
+            <div class="alert-item ${a.severity}">
+                <div class="d-flex justify-content-between">
+                    <span>${a.message}</span>
+                    <span class="text-muted">${a.time.toLocaleTimeString()}</span>
+                </div>
+            </div>
+        `).join('');
+        
+        document.getElementById('alertCount').textContent = alerts.length;
+    }
+    
+    function initCharts() {
+        // Activity Timeline Chart (Grafana-style)
+        const activityCtx = document.getElementById('activityChart').getContext('2d');
+        activityChart = new Chart(activityCtx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 20}, (_, i) => `${20-i}m`),
+                datasets: [{
+                    label: 'Online',
+                    data: Array.from({length: 20}, () => Math.floor(Math.random() * 50) + 800),
+                    borderColor: '#28a745',
+                    backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0
+                }, {
+                    label: 'Offline',
+                    data: Array.from({length: 20}, () => Math.floor(Math.random() * 20) + 10),
+                    borderColor: '#dc3545',
+                    backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, font: { size: 9 } } } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { size: 8 } } },
+                    y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 8 } } }
+                }
+            }
+        });
+        
+        // Device Type Distribution Chart
+        const typeCtx = document.getElementById('deviceTypeChart').getContext('2d');
+        const typeCounts = {};
+        DEVICE_TYPES.forEach(type => typeCounts[type] = 0);
+        devices.forEach(d => typeCounts[d.type]++);
+        
+        deviceTypeChart = new Chart(typeCtx, {
+            type: 'doughnut',
+            data: {
+                labels: DEVICE_TYPES,
+                datasets: [{
+                    data: Object.values(typeCounts),
+                    backgroundColor: ['#0d6efd', '#6f42c1', '#20c997', '#fd7e14', '#dc3545'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: true, position: 'right', labels: { boxWidth: 8, font: { size: 9 } } } }
+            }
+        });
+    }
+    
+    function updateActivityChart() {
+        if (!activityChart) return;
+        
+        // Shift data and add new point
+        activityChart.data.datasets[0].data.shift();
+        activityChart.data.datasets[0].data.push(devices.filter(d => d.status === 'online').length);
+        activityChart.data.datasets[1].data.shift();
+        activityChart.data.datasets[1].data.push(devices.filter(d => d.status === 'offline').length);
+        activityChart.update('none');
+    }
+    
+    function updateTime() {
+        document.getElementById('currentTime').textContent = new Date().toLocaleTimeString();
+    }
+    
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        initDevices();
+        initCharts();
+        updateTime();
+        
+        // Auto-refresh every 3 seconds
+        setInterval(refreshDevices, 3000);
+        setInterval(updateTime, 1000);
+        
+        // Add initial alerts
+        addAlert('System monitoring started', 'info');
+        addAlert('All systems operational', 'info');
+    });
+</script>

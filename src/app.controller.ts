@@ -44,4 +44,14 @@ export class AppController {
       trendingTags,
     };
   }
+
+  @Get('iot-dashboard')
+  @UseGuards(JwtAuthGuard)
+  @Render('iot-dashboard')
+  async iotDashboard(@Req() req) {
+    return {
+      title: 'IoT Monitor',
+      user: req.user,
+    };
+  }
 }
