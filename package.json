@@ -44,7 +44,7 @@
   "author": "Kunho Ko",
   "dependencies": {
     "@fastify/cookie": "^9.2.0",
-    "@fastify/multipart": "^6.0.1",
+    "@fastify/multipart": "^8.3.1",
     "@fastify/static": "^6.12.0",
     "@fastify/view": "^8.2.0",
     "@nestjs/common": "^10.3.0",

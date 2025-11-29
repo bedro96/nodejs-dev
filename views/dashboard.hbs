@@ -85,6 +85,25 @@
     <div class="col-md-4 mb-4">
         <div class="card">
             <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-hash"></i> Trending Tags</h4>
+            </div>
+            <div class="card-body">
+                {{#if trendingTags}}
+                <div class="d-flex flex-wrap gap-2">
+                    {{#each trendingTags}}
+                    <a href="/blog/tag/{{this.name}}" class="btn btn-outline-secondary btn-sm">
+                        #{{this.name}} <span class="badge bg-secondary">{{this.count}}</span>
+                    </a>
+                    {{/each}}
+                </div>
+                {{else}}
+                <p class="text-muted mb-0">No tags yet. Create a blog post with tags to get started!</p>
+                {{/if}}
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
                 <h4 class="mb-0"><i class="bi bi-bell"></i> Notifications</h4>
             </div>
             <div class="card-body">

@@ -4,34 +4,35 @@ import { DataSource, DataSourceOptions } from 'typeorm';
 import { User } from '../database/entities/user.entity';
 import { Blog } from '../database/entities/blog.entity';
 import { EmailVerification } from '../database/entities/email-verification.entity';
+import { Tag } from '../database/entities/tag.entity';
+import { Comment } from '../database/entities/comment.entity';
 
-export const typeOrmConfig = (
-  configService: ConfigService,
-): TypeOrmModuleOptions => ({
+export const typeOrmConfig = (configService: ConfigService): TypeOrmModuleOptions => ({
   type: 'postgres',
   host: configService.get('DB_HOST'),
   port: +configService.get('DB_PORT'),
   username: configService.get('DB_USERNAME'),
   password: configService.get('DB_PASSWORD'),
   database: configService.get('DB_DATABASE'),
-  entities: [User, Blog, EmailVerification],
+  entities: [User, Blog, EmailVerification, Tag, Comment],
   synchronize: configService.get('NODE_ENV') === 'development',
   logging: configService.get('NODE_ENV') === 'development',
   // Use SSL when connecting to managed Azure Database for PostgreSQL
   ssl:
-    configService.get('DB_SSL') === 'true' || (configService.get('DB_HOST') || '').includes('.postgres.database.azure.com')
+    configService.get('DB_SSL') === 'true' ||
+    (configService.get('DB_HOST') || '').includes('.postgres.database.azure.com')
       ? { rejectUnauthorized: false }
       : false,
   extra:
-    configService.get('DB_SSL') === 'true' || (configService.get('DB_HOST') || '').includes('.postgres.database.azure.com')
+    configService.get('DB_SSL') === 'true' ||
+    (configService.get('DB_HOST') || '').includes('.postgres.database.azure.com')
       ? { ssl: { rejectUnauthorized: false } }
       : {},
 });
 
 const isProduction = process.env.NODE_ENV === 'production';
 const dbHost = process.env.DB_HOST || 'kunhopostgresql.postgres.database.azure.com';
-const useSsl =
-  process.env.DB_SSL === 'true' || dbHost.includes('.postgres.database.azure.com');
+const useSsl = process.env.DB_SSL === 'true' || dbHost.includes('.postgres.database.azure.com');
 
 const dataSourceOptions: DataSourceOptions = {
   type: 'postgres',
@@ -40,10 +41,8 @@ const dataSourceOptions: DataSourceOptions = {
   username: process.env.DB_USERNAME || 'flask_app_connector',
   password: process.env.DB_PASSWORD || 'Rhrmagml1!',
   database: process.env.DB_DATABASE || 'nestjs_prdb',
-  entities: [User, Blog, EmailVerification],
-  migrations: isProduction
-    ? ['dist/database/migrations/*.js']
-    : ['src/database/migrations/*.ts'],
+  entities: [User, Blog, EmailVerification, Tag, Comment],
+  migrations: isProduction ? ['dist/database/migrations/*.js'] : ['src/database/migrations/*.ts'],
   synchronize: false,
   ssl: useSsl ? { rejectUnauthorized: false } : false,
   extra: useSsl ? { ssl: { rejectUnauthorized: false } } : {},

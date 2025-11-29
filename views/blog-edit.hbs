@@ -1,0 +1,97 @@
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="bi bi-pencil-square"></i> Edit Blog Post</h3>
+            </div>
+            <div class="card-body p-4">
+                <form id="blogForm">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="title" name="title" value="{{blog.title}}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="content" class="form-label">Content</label>
+                        <textarea class="form-control" id="content" name="content" rows="10" required>{{blog.content}}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="tags" class="form-label">Tags</label>
+                        <input type="text" class="form-control" id="tags" name="tags" value="{{#each blog.tags}}{{this.name}}{{#unless @last}}, {{/unless}}{{/each}}" placeholder="Enter tags separated by commas (e.g., javascript, web, tutorial)">
+                        <small class="form-text text-muted">Add hashtags to help others discover your post.</small>
+                    </div>
+
+                    {{#if blog.files}}
+                    <div class="mb-3">
+                        <label class="form-label">Current Attachments</label>
+                        <div class="list-group">
+                            {{#each blog.files}}
+                            <a href="{{this}}" target="_blank" class="list-group-item list-group-item-action">
+                                <i class="bi bi-file-earmark"></i> {{getFilename this}}
+                            </a>
+                            {{/each}}
+                        </div>
+                    </div>
+                    {{/if}}
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="isPublished" name="isPublished" {{#if blog.isPublished}}checked{{/if}}>
+                        <label class="form-check-label" for="isPublished">
+                            Published
+                        </label>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> Update Blog Post
+                        </button>
+                        <a href="/blog/{{blog.id}}/view" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('blogForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const tagsInput = document.getElementById('tags').value;
+    const tags = tagsInput.split(',').map(t => t.trim()).filter(t => t.length > 0);
+    
+    const data = {
+        title: document.getElementById('title').value,
+        content: document.getElementById('content').value,
+        isPublished: document.getElementById('isPublished').checked,
+        tags: tags
+    };
+
+    try {
+        const response = await fetch('/blog/{{blog.id}}', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data),
+            credentials: 'include'
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            showToast('Blog post updated successfully!', 'success');
+            setTimeout(() => {
+                window.location.href = '/blog/{{blog.id}}/view';
+            }, 1000);
+        } else {
+            showToast(result.message || 'Failed to update blog post', 'danger');
+        }
+    } catch (error) {
+        showToast('An error occurred. Please try again.', 'danger');
+    }
+});
+</script>

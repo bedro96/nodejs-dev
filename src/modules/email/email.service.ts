@@ -20,7 +20,7 @@ export class EmailService {
 
   async sendVerificationEmail(email: string, name: string, token: string) {
     const verificationUrl = `${this.configService.get('APP_URL')}/auth/verify-email?token=${token}`;
-    
+
     const mailOptions = {
       from: this.configService.get('SMTP_FROM'),
       to: email,

@@ -1,9 +1,12 @@
 import { Controller, Get, Render, UseGuards, Req } from '@nestjs/common';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from './common/guards/optional-jwt-auth.guard';
+import { BlogService } from './modules/blog/blog.service';
 
 @Controller()
 export class AppController {
+  constructor(private blogService: BlogService) {}
+
   @Get()
   @UseGuards(OptionalJwtAuthGuard)
   @Render('home')
@@ -33,10 +36,12 @@ export class AppController {
   @Get('dashboard')
   @UseGuards(JwtAuthGuard)
   @Render('dashboard')
-  dashboard(@Req() req) {
+  async dashboard(@Req() req) {
+    const trendingTags = await this.blogService.getTrendingTags(10);
     return {
       title: 'Dashboard',
       user: req.user,
+      trendingTags,
     };
   }
 }

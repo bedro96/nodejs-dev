@@ -14,8 +14,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
         (request: Request) => {
-          const cookieName =
-            configService.get('JWT_COOKIE_NAME') || 'auth_token';
+          const cookieName = configService.get('JWT_COOKIE_NAME') || 'auth_token';
           return request?.cookies?.[cookieName];
         },
       ]),
@@ -26,8 +25,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(request: Request, payload: any) {
-    const cookieName =
-      this.configService.get('JWT_COOKIE_NAME') || 'auth_token';
+    const cookieName = this.configService.get('JWT_COOKIE_NAME') || 'auth_token';
     const token = request?.cookies?.[cookieName];
 
     if (!token) {
