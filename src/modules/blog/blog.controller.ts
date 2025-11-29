@@ -153,56 +153,7 @@ export class BlogController {
     return this.blogService.create(req.user.sub, dtoInstance as CreateBlogDto);
   }
 
-  // Temporary debug endpoint to inspect incoming request shape/types
-  @Post('debug-echo')
-  async debugEcho(@Req() req) {
-    try {
-      if (req.isMultipart && req.isMultipart()) {
-        const parts = req.parts();
-        const fields: Record<string, any> = {};
-        const files: any[] = [];
-        for await (const part of parts) {
-          if (part.file) {
-            files.push({ filename: part.filename, field: part.fieldname ?? part.field ?? part.name });
-            // drain stream
-            part.file.resume();
-            continue;
-          }
-          const name = part.fieldname ?? part.field ?? part.name ?? 'unknown';
-          let value: any = undefined;
-          if (typeof part.value === 'string') value = part.value;
-          else if (part.toBuffer) {
-            const buf = await part.toBuffer();
-            value = buf.toString('utf8');
-          } else if ((part as any).buffer) {
-            value = ((part as any).buffer).toString('utf8');
-          } else {
-            const chunks: Buffer[] = [];
-            for await (const chunk of part) {
-              chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
-            }
-            value = Buffer.concat(chunks).toString('utf8');
-          }
-          fields[name] = { value, type: typeof value };
-        }
-        return { multipart: true, fields, files };
-      }
-
-      // Non-multipart JSON/form-url-encoded
-      const body = req.body || {};
-      return {
-        multipart: false,
-        body,
-        types: {
-          title: typeof body.title,
-          content: typeof body.content,
-          isPublished: typeof body.isPublished,
-        },
-      };
-    } catch (err) {
-      return { error: String(err) };
-    }
-  }
+  
 
   @Get()
   async findAll(@Query('page') page: string = '1', @Query('limit') limit: string = '10') {
