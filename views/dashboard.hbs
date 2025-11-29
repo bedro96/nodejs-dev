@@ -219,7 +219,19 @@
         const message = document.getElementById('notificationMessage').value;
 
         if (!recipientEmail || !message) {
-            alert('Please fill in all fields');
+            // Show validation error using Bootstrap alert
+            const notificationsList = document.getElementById('notificationsList');
+            const existingError = document.getElementById('validationError');
+            if (existingError) existingError.remove();
+            
+            const errorAlert = document.createElement('div');
+            errorAlert.id = 'validationError';
+            errorAlert.className = 'alert alert-danger alert-dismissible fade show';
+            errorAlert.innerHTML = `
+                <i class="bi bi-exclamation-triangle" style="font-size: 0.85rem;"></i> Please fill in all fields
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('#sendNotificationModal .modal-body').prepend(errorAlert);
             return;
         }
 
@@ -249,10 +261,5 @@
         // Reset form
         document.getElementById('sendNotificationForm').reset();
         document.getElementById('charCount').textContent = '0';
-
-        // Show toast
-        if (typeof showToast === 'function') {
-            showToast('Notification sent successfully!', 'success');
-        }
     }
 </script>
