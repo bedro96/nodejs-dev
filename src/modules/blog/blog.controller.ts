@@ -232,7 +232,6 @@ export class BlogController {
     }
   }
 
-
   @Get()
   async findAll(@Query('page') page: string = '1', @Query('limit') limit: string = '10') {
     return this.blogService.findAll(+page, +limit);

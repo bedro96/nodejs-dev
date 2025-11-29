@@ -54,4 +54,14 @@ export class AppController {
       user: req.user,
     };
   }
+
+  @Get('iot-settings')
+  @UseGuards(JwtAuthGuard)
+  @Render('iot-settings')
+  async iotSettings(@Req() req) {
+    return {
+      title: 'IoT Settings',
+      user: req.user,
+    };
+  }
 }

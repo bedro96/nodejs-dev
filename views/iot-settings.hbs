@@ -1,0 +1,327 @@
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="bi bi-gear" style="font-size: 1.5rem;"></i> IoT Device Configuration</h1>
+                <p class="text-muted mb-0">Configure REST API settings for simulated IoT devices (simdevice0001 ~ simdevice1000)</p>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <a href="/iot-dashboard" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left" style="font-size: 0.8rem;"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- API Configuration Card -->
+<div class="row mb-3">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header py-2">
+                <h5 class="mb-0"><i class="bi bi-link-45deg" style="font-size: 0.9rem;"></i> REST API Configuration</h5>
+            </div>
+            <div class="card-body">
+                <form id="apiConfigForm">
+                    <div class="mb-3">
+                        <label for="apiBaseUrl" class="form-label">API Base URL</label>
+                        <input type="text" class="form-control" id="apiBaseUrl" placeholder="https://api.example.com/v1" value="">
+                        <div class="form-text">Base URL for the IoT device REST API</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="apiKey" class="form-label">API Key (Optional)</label>
+                        <input type="password" class="form-control" id="apiKey" placeholder="Enter API key">
+                        <div class="form-text">Authentication key for API requests</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="statusEndpoint" class="form-label">Status Endpoint</label>
+                        <input type="text" class="form-control" id="statusEndpoint" placeholder="/devices/{device_id}/status" value="/devices/{device_id}/status">
+                        <div class="form-text">Endpoint template for checking device status. Use {device_id} as placeholder.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="pollingInterval" class="form-label">Polling Interval (seconds)</label>
+                        <input type="number" class="form-control" id="pollingInterval" min="5" max="300" value="30">
+                        <div class="form-text">How often to poll device status (5-300 seconds)</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save" style="font-size: 0.85rem;"></i> Save Configuration
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Actions Card -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header py-2">
+                <h5 class="mb-0"><i class="bi bi-collection" style="font-size: 0.9rem;"></i> Bulk Device Actions</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">Execute commands on all IoT devices (simdevice0001 ~ simdevice1000)</p>
+                
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex justify-content-between align-items-center p-3 border rounded" style="background-color: #e8f5e9;">
+                        <div>
+                            <h6 class="mb-1" style="color: #1b5e20;"><i class="bi bi-play-circle" style="font-size: 0.9rem;"></i> Start All Devices</h6>
+                            <small class="text-muted">Start all 1000 simulated devices</small>
+                        </div>
+                        <button class="btn btn-success" id="startAllBtn" onclick="executeAction('start')">
+                            <i class="bi bi-play-fill"></i> Start All
+                        </button>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center p-3 border rounded" style="background-color: #ffebee;">
+                        <div>
+                            <h6 class="mb-1" style="color: #b71c1c;"><i class="bi bi-stop-circle" style="font-size: 0.9rem;"></i> Stop All Devices</h6>
+                            <small class="text-muted">Stop all 1000 simulated devices</small>
+                        </div>
+                        <button class="btn btn-danger" id="stopAllBtn" onclick="executeAction('stop')">
+                            <i class="bi bi-stop-fill"></i> Stop All
+                        </button>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center p-3 border rounded" style="background-color: #fff8e1;">
+                        <div>
+                            <h6 class="mb-1" style="color: #e65100;"><i class="bi bi-arrow-clockwise" style="font-size: 0.9rem;"></i> Reboot All Devices</h6>
+                            <small class="text-muted">Restart all 1000 simulated devices</small>
+                        </div>
+                        <button class="btn btn-warning" id="rebootAllBtn" onclick="executeAction('reboot')">
+                            <i class="bi bi-arrow-repeat"></i> Reboot All
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Device Range Configuration -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header py-2">
+                <h5 class="mb-0"><i class="bi bi-list-ul" style="font-size: 0.9rem;"></i> Device Range Configuration</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Device ID Pattern</label>
+                            <input type="text" class="form-control" id="deviceIdPattern" value="simdevice" readonly>
+                            <div class="form-text">Base pattern for device IDs</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label">Start Range</label>
+                            <input type="number" class="form-control" id="deviceStartRange" value="1" min="1" max="1000">
+                            <div class="form-text">First device number (0001)</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label">End Range</label>
+                            <input type="number" class="form-control" id="deviceEndRange" value="1000" min="1" max="1000">
+                            <div class="form-text">Last device number (1000)</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-info-circle"></i> Device IDs: <strong>simdevice0001</strong> to <strong>simdevice1000</strong> (1000 devices total)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Log -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-journal-text" style="font-size: 0.9rem;"></i> Action Log</h5>
+                <button class="btn btn-outline-secondary btn-sm" onclick="clearLog()">
+                    <i class="bi bi-trash" style="font-size: 0.8rem;"></i> Clear Log
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div id="actionLog" style="max-height: 200px; overflow-y: auto;">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 150px;">Timestamp</th>
+                                <th style="width: 100px;">Action</th>
+                                <th>Details</th>
+                                <th style="width: 100px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logTableBody">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">No actions executed yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Progress Modal -->
+<div class="modal fade" id="progressModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="progressModalTitle">Executing Action...</h5>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" id="progressBar" role="progressbar" style="width: 0%">0%</div>
+                    </div>
+                </div>
+                <p class="text-muted mb-0" id="progressText">Initializing...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let actionLogs = [];
+    
+    // Load saved configuration on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadConfiguration();
+    });
+    
+    function loadConfiguration() {
+        const savedConfig = localStorage.getItem('iotApiConfig');
+        if (savedConfig) {
+            const config = JSON.parse(savedConfig);
+            document.getElementById('apiBaseUrl').value = config.apiBaseUrl || '';
+            document.getElementById('apiKey').value = config.apiKey || '';
+            document.getElementById('statusEndpoint').value = config.statusEndpoint || '/devices/{device_id}/status';
+            document.getElementById('pollingInterval').value = config.pollingInterval || 30;
+        }
+    }
+    
+    // Save configuration form
+    document.getElementById('apiConfigForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const config = {
+            apiBaseUrl: document.getElementById('apiBaseUrl').value,
+            apiKey: document.getElementById('apiKey').value,
+            statusEndpoint: document.getElementById('statusEndpoint').value,
+            pollingInterval: parseInt(document.getElementById('pollingInterval').value)
+        };
+        
+        localStorage.setItem('iotApiConfig', JSON.stringify(config));
+        addLogEntry('config', 'Configuration saved successfully', 'success');
+        showToast('Configuration saved successfully!', 'success');
+    });
+    
+    function executeAction(action) {
+        const startRange = parseInt(document.getElementById('deviceStartRange').value);
+        const endRange = parseInt(document.getElementById('deviceEndRange').value);
+        const totalDevices = endRange - startRange + 1;
+        const actionNames = {
+            'start': 'Starting',
+            'stop': 'Stopping',
+            'reboot': 'Rebooting'
+        };
+        
+        // Show progress modal
+        const modal = new bootstrap.Modal(document.getElementById('progressModal'));
+        document.getElementById('progressModalTitle').textContent = `${actionNames[action]} Devices`;
+        document.getElementById('progressBar').style.width = '0%';
+        document.getElementById('progressBar').textContent = '0%';
+        document.getElementById('progressText').textContent = 'Initializing...';
+        modal.show();
+        
+        // Simulate action execution with progress
+        let processed = 0;
+        const batchSize = 50; // Process 50 devices at a time
+        
+        function processBatch() {
+            processed += batchSize;
+            if (processed > totalDevices) processed = totalDevices;
+            
+            const percent = Math.round((processed / totalDevices) * 100);
+            document.getElementById('progressBar').style.width = `${percent}%`;
+            document.getElementById('progressBar').textContent = `${percent}%`;
+            document.getElementById('progressText').textContent = `Processing devices ${processed} of ${totalDevices}...`;
+            
+            if (processed < totalDevices) {
+                setTimeout(processBatch, 100);
+            } else {
+                setTimeout(() => {
+                    modal.hide();
+                    addLogEntry(action, `${actionNames[action]} completed for ${totalDevices} devices (simdevice${String(startRange).padStart(4, '0')} - simdevice${String(endRange).padStart(4, '0')})`, 'success');
+                    showToast(`${actionNames[action]} completed for all devices!`, 'success');
+                }, 500);
+            }
+        }
+        
+        setTimeout(processBatch, 300);
+    }
+    
+    function addLogEntry(action, details, status) {
+        const timestamp = new Date().toLocaleString();
+        const entry = { timestamp, action, details, status };
+        actionLogs.unshift(entry);
+        
+        updateLogTable();
+    }
+    
+    function updateLogTable() {
+        const tbody = document.getElementById('logTableBody');
+        
+        if (actionLogs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">No actions executed yet</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = actionLogs.map(log => `
+            <tr>
+                <td class="small">${log.timestamp}</td>
+                <td><span class="badge bg-${getActionBadgeColor(log.action)}">${log.action}</span></td>
+                <td class="small">${log.details}</td>
+                <td><span class="badge bg-${log.status === 'success' ? 'success' : 'danger'}">${log.status}</span></td>
+            </tr>
+        `).join('');
+    }
+    
+    function getActionBadgeColor(action) {
+        const colors = {
+            'start': 'success',
+            'stop': 'danger',
+            'reboot': 'warning',
+            'config': 'info'
+        };
+        return colors[action] || 'secondary';
+    }
+    
+    function clearLog() {
+        actionLogs = [];
+        updateLogTable();
+    }
+    
+    function showToast(message, type) {
+        const toastHtml = `
+            <div class="toast align-items-center text-bg-${type} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        `;
+        const toastContainer = document.getElementById('toastContainer');
+        if (toastContainer) {
+            toastContainer.innerHTML = toastHtml;
+            const toast = new bootstrap.Toast(toastContainer.querySelector('.toast'));
+            toast.show();
+        }
+    }
+</script>

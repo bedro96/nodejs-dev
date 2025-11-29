@@ -7,6 +7,9 @@
             </div>
             <div class="d-flex gap-2 align-items-center">
                 <span class="badge bg-dark" id="currentTime" style="font-size: 0.75rem;"></span>
+                <a href="/iot-settings" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-gear" style="font-size: 0.8rem;"></i> Settings
+                </a>
                 <button class="btn btn-sm btn-outline-primary" onclick="refreshDevices()">
                     <i class="bi bi-arrow-clockwise" style="font-size: 0.8rem;"></i> Refresh
                 </button>
@@ -18,53 +21,53 @@
 <!-- Status Summary Cards -->
 <div class="row mb-3">
     <div class="col-md-3 col-sm-6 mb-2">
-        <div class="card border-0 bg-gradient" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
-            <div class="card-body py-2 text-white">
+        <div class="card border-0" style="background-color: #e8f5e9; border-left: 4px solid #28a745 !important;">
+            <div class="card-body py-2" style="color: #1b5e20;">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="mb-0 small">Online</h6>
-                        <h4 class="mb-0" id="onlineCount">0</h4>
+                        <h6 class="mb-0 small" style="color: #2e7d32;">Online</h6>
+                        <h4 class="mb-0" id="onlineCount" style="color: #1b5e20;">0</h4>
                     </div>
-                    <i class="bi bi-check-circle" style="font-size: 1.5rem; opacity: 0.7;"></i>
+                    <i class="bi bi-check-circle" style="font-size: 1.5rem; color: #28a745;"></i>
                 </div>
             </div>
         </div>
     </div>
     <div class="col-md-3 col-sm-6 mb-2">
-        <div class="card border-0 bg-gradient" style="background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);">
-            <div class="card-body py-2 text-white">
+        <div class="card border-0" style="background-color: #fff8e1; border-left: 4px solid #ffc107 !important;">
+            <div class="card-body py-2" style="color: #e65100;">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="mb-0 small">Warning</h6>
-                        <h4 class="mb-0" id="warningCount">0</h4>
+                        <h6 class="mb-0 small" style="color: #f57c00;">Warning</h6>
+                        <h4 class="mb-0" id="warningCount" style="color: #e65100;">0</h4>
                     </div>
-                    <i class="bi bi-exclamation-triangle" style="font-size: 1.5rem; opacity: 0.7;"></i>
+                    <i class="bi bi-exclamation-triangle" style="font-size: 1.5rem; color: #ffc107;"></i>
                 </div>
             </div>
         </div>
     </div>
     <div class="col-md-3 col-sm-6 mb-2">
-        <div class="card border-0 bg-gradient" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
-            <div class="card-body py-2 text-white">
+        <div class="card border-0" style="background-color: #ffebee; border-left: 4px solid #dc3545 !important;">
+            <div class="card-body py-2" style="color: #b71c1c;">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="mb-0 small">Offline</h6>
-                        <h4 class="mb-0" id="offlineCount">0</h4>
+                        <h6 class="mb-0 small" style="color: #c62828;">Offline</h6>
+                        <h4 class="mb-0" id="offlineCount" style="color: #b71c1c;">0</h4>
                     </div>
-                    <i class="bi bi-x-circle" style="font-size: 1.5rem; opacity: 0.7;"></i>
+                    <i class="bi bi-x-circle" style="font-size: 1.5rem; color: #dc3545;"></i>
                 </div>
             </div>
         </div>
     </div>
     <div class="col-md-3 col-sm-6 mb-2">
-        <div class="card border-0 bg-gradient" style="background: linear-gradient(135deg, #6c757d 0%, #495057 100%);">
-            <div class="card-body py-2 text-white">
+        <div class="card border-0" style="background-color: #eceff1; border-left: 4px solid #6c757d !important;">
+            <div class="card-body py-2" style="color: #37474f;">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="mb-0 small">Maintenance</h6>
-                        <h4 class="mb-0" id="maintenanceCount">0</h4>
+                        <h6 class="mb-0 small" style="color: #546e7a;">Maintenance</h6>
+                        <h4 class="mb-0" id="maintenanceCount" style="color: #37474f;">0</h4>
                     </div>
-                    <i class="bi bi-tools" style="font-size: 1.5rem; opacity: 0.7;"></i>
+                    <i class="bi bi-tools" style="font-size: 1.5rem; color: #6c757d;"></i>
                 </div>
             </div>
         </div>
