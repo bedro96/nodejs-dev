@@ -85,10 +85,38 @@
                     <a href="/blog/list" class="list-group-item list-group-item-action">
                         <i class="bi bi-card-list text-info" style="font-size: 0.9rem;"></i> Browse All Blogs
                     </a>
+                    <a href="/news/list" class="list-group-item list-group-item-action">
+                        <i class="bi bi-newspaper text-secondary" style="font-size: 0.9rem;"></i> Browse All News
+                    </a>
                     <a href="/iot-dashboard" class="list-group-item list-group-item-action">
                         <i class="bi bi-cpu text-warning" style="font-size: 0.9rem;"></i> IoT Device Monitor
                     </a>
                 </div>
+            </div>
+        </div>
+
+        <!-- Recent News Section -->
+        <div class="card mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="bi bi-newspaper" style="font-size: 1rem;"></i> Latest News</h4>
+                <a href="/news/list" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {{#if recentNews}}
+                <div class="list-group list-group-flush">
+                    {{#each recentNews}}
+                    <a href="/news/{{this.id}}/view" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{this.title}}</h6>
+                            <small class="text-muted">{{formatDate this.createdAt}}</small>
+                        </div>
+                        <small class="text-muted">{{substring this.content 0 80}}...</small>
+                    </a>
+                    {{/each}}
+                </div>
+                {{else}}
+                <p class="text-muted mb-0">No news yet. Check back later!</p>
+                {{/if}}
             </div>
         </div>
     </div>
