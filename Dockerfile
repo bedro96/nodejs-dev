@@ -38,8 +38,8 @@ ENV NODE_ENV=production
 RUN npm ci --only=production
 # Switch to non-root user
 USER appuser
-# Install all dependencies (including dev) for build step
-RUN npm install
+# Build the application
+RUN npm run build
 # Health check
 HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
     CMD python -c "import requests; requests.get('http://localhost:8000/health', timeout=10)" || exit 1
