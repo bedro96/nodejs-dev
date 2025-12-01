@@ -4,23 +4,35 @@ on:
   push:
     branches: [ main ]
     paths:
-      - '*.env'
-      - '*.env.example'
-      - '*.js'
       - 'src/**'
       - 'public/**'
+      - 'scripts/**'
+      - 'test/**'
+      - 'views/**'
+      - 'http/**'
+      - 'console/**'
+      - '.env'
+      - '.env.example'
+      - '*.js'
       - '*.json'
       - 'Dockerfile'
+      - '*.md'
   pull_request:
     branches: [ main ]
     paths:
-      - '*.env'
-      - '*.env.example'
-      - '*.js'
       - 'src/**'
       - 'public/**'
+      - 'scripts/**'
+      - 'test/**'
+      - 'views/**'
+      - 'http/**'
+      - 'console/**'
+      - '.env'
+      - '.env.example'
+      - '*.js'
       - '*.json'
       - 'Dockerfile'
+      - '*.md'
 permissions:
   id-token: write
   contents: read
