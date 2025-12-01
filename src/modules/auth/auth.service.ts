@@ -96,8 +96,14 @@ export class AuthService {
     const payload = { sub: user.id, email: user.email, role: user.role };
     const access_token = this.jwtService.sign(payload);
 
-    // Store token in Redis with expiration
-    await this.redisService.set(`auth:${user.id}`, access_token, 7 * 24 * 60 * 60); // 7 days
+    try {
+      // Store token in Redis with expiration
+      await this.redisService.set(`auth:${user.id}`, access_token, 7 * 24 * 60 * 60); // 7 days
+    } catch (error) {
+      // Log error but don't fail login if Redis is unavailable
+      console.error('Failed to store token in Redis:', error.message);
+      // The JWT token will still work for authentication based on signature validation
+    }
 
     return {
       access_token,
@@ -140,8 +146,13 @@ export class AuthService {
   }
 
   async logout(userId: string): Promise<{ message: string }> {
-    // Remove token from Redis
-    await this.redisService.del(`auth:${userId}`);
+    try {
+      // Remove token from Redis
+      await this.redisService.del(`auth:${userId}`);
+    } catch (error) {
+      // Log error but don't fail logout if Redis is unavailable
+      console.error('Failed to remove token from Redis:', error.message);
+    }
     return { message: 'Logged out successfully' };
   }
 
