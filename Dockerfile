@@ -32,14 +32,19 @@ RUN mkdir -p /app /app/http /app/console /app/src \
 WORKDIR /app
 # Copy application files
 COPY --chown=appuser:appuser . .
-# Set environment variables for production
-ENV NODE_ENV=production
 # Install all dependencies (including dev) so build tools like the Nest CLI are available
+# NOTE: don't set NODE_ENV=production until after build, otherwise npm may omit devDeps
 RUN npm ci
-# Build the application (requires devDeps like @nestjs/cli)
-RUN npx nest build
+# Build the application using local binary (if available)
+RUN if [ -x ./node_modules/.bin/nest ]; then ./node_modules/.bin/nest build; else npx nest build; fi
+# Remove devDependencies to keep the final image small
+RUN npm prune --production || true
+# Ensure files are owned by appuser before switching
+RUN chown -R appuser:appuser /app
 # Switch to non-root user for running the app
 USER appuser
+# Set environment variables for production
+ENV NODE_ENV=production
 # Health check
 HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
     CMD python -c "import requests; requests.get('http://localhost:8000/health', timeout=10)" || exit 1
