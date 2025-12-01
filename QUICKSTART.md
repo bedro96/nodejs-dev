@@ -140,6 +140,17 @@ Or using a database client like pgAdmin, DBeaver, or TablePlus.
 - If you're an admin, you'll see the "Admin" link in the navbar
 - Manage users and blog posts from the admin panel
 
+### 6. Explore IoT Features
+- From the dashboard, access the "IoT Device Monitor" or "Settings" card
+- **IoT Dashboard** (`/iot-dashboard`) - Monitor simulated IoT devices
+- **IoT Settings** (`/iot-settings`) - Configure device settings and perform bulk operations
+- Simulate management of 1000 devices (simdevice0001 - simdevice1000)
+
+### 7. View News
+- Recent news articles are displayed on the dashboard
+- Click "View All" to see the full news list at `/news/list`
+- Admin users can create and manage news articles
+
 ## Development Tips
 
 ### Watch Mode

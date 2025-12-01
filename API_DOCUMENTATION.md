@@ -614,6 +614,221 @@ Delete any blog post.
 
 ---
 
+## News Endpoints
+
+### Create News (Admin Only)
+Create a new news article.
+
+**Endpoint:** `POST /news`
+
+**Authentication:** Required (Admin role)
+
+**Headers:**
+```
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "title": "Breaking News Title",
+  "content": "This is the full content of the news article...",
+  "isPublished": true
+}
+```
+
+**Fields:**
+- `title`: Required, string
+- `content`: Required, string
+- `isPublished`: Optional, boolean (default: true)
+
+**Response:** `201 Created`
+```json
+{
+  "id": "uuid",
+  "title": "Breaking News Title",
+  "content": "This is the full content...",
+  "authorId": "user-uuid",
+  "isPublished": true,
+  "createdAt": "2024-01-01T00:00:00.000Z",
+  "updatedAt": "2024-01-01T00:00:00.000Z"
+}
+```
+
+**Errors:**
+- `401 Unauthorized`: Not authenticated
+- `403 Forbidden`: Not an admin user
+
+---
+
+### Get All News
+Get paginated list of published news articles.
+
+**Endpoint:** `GET /news?page={page}&limit={limit}`
+
+**Query Parameters:**
+- `page`: Optional, page number (default: 1)
+- `limit`: Optional, items per page (default: 10)
+
+**Response:** `200 OK`
+```json
+{
+  "news": [
+    {
+      "id": "uuid",
+      "title": "News Title",
+      "content": "Content...",
+      "authorId": "user-uuid",
+      "author": {
+        "id": "user-uuid",
+        "fullName": "Admin User",
+        "email": "admin@example.com"
+      },
+      "isPublished": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z"
+    }
+  ],
+  "total": 25
+}
+```
+
+---
+
+### Get Single News
+Get a specific news article by ID.
+
+**Endpoint:** `GET /news/{id}`
+
+**Path Parameters:**
+- `id`: News article UUID
+
+**Response:** `200 OK`
+```json
+{
+  "id": "uuid",
+  "title": "News Title",
+  "content": "Full content...",
+  "authorId": "user-uuid",
+  "author": {
+    "id": "user-uuid",
+    "fullName": "Admin User",
+    "email": "admin@example.com"
+  },
+  "isPublished": true,
+  "createdAt": "2024-01-01T00:00:00.000Z",
+  "updatedAt": "2024-01-01T00:00:00.000Z"
+}
+```
+
+**Errors:**
+- `404 Not Found`: News article not found
+
+---
+
+### Update News (Admin Only)
+Update an existing news article.
+
+**Endpoint:** `PUT /news/{id}`
+
+**Authentication:** Required (Admin role)
+
+**Path Parameters:**
+- `id`: News article UUID
+
+**Headers:**
+```
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "title": "Updated Title",
+  "content": "Updated content...",
+  "isPublished": false
+}
+```
+
+**All fields are optional:**
+- `title`: Optional, string
+- `content`: Optional, string
+- `isPublished`: Optional, boolean
+
+**Response:** `200 OK`
+```json
+{
+  "id": "uuid",
+  "title": "Updated Title",
+  "content": "Updated content...",
+  "isPublished": false,
+  "updatedAt": "2024-01-01T00:00:00.000Z"
+}
+```
+
+**Errors:**
+- `401 Unauthorized`: Not authenticated
+- `403 Forbidden`: Not an admin user
+- `404 Not Found`: News article not found
+
+---
+
+### Delete News (Admin Only)
+Delete a news article.
+
+**Endpoint:** `DELETE /news/{id}`
+
+**Authentication:** Required (Admin role)
+
+**Path Parameters:**
+- `id`: News article UUID
+
+**Response:** `200 OK`
+```json
+{
+  "message": "News deleted successfully"
+}
+```
+
+**Errors:**
+- `401 Unauthorized`: Not authenticated
+- `403 Forbidden`: Not an admin user
+- `404 Not Found`: News article not found
+
+---
+
+## IoT Device Endpoints
+
+### Get IoT Dashboard
+Render IoT device monitoring dashboard.
+
+**Endpoint:** `GET /iot-dashboard`
+
+**Authentication:** Required
+
+**Returns:** HTML page displaying IoT device monitoring interface
+
+---
+
+### Get IoT Settings
+Render IoT device configuration page.
+
+**Endpoint:** `GET /iot-settings`
+
+**Authentication:** Required
+
+**Returns:** HTML page for configuring IoT device settings
+
+**Features:**
+- REST API configuration (Base URL, API Key, Status Endpoint, Polling Interval)
+- Bulk device actions (Start All, Stop All, Reboot All)
+- Device range configuration (simdevice0001 - simdevice1000)
+- Action logging
+
+For detailed IoT Settings usage and API integration requirements, see [IOT_SETTINGS.md](IOT_SETTINGS.md)
+
+---
+
 ## Error Codes
 
 ### 400 Bad Request

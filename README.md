@@ -35,12 +35,28 @@ A professional, enterprise-grade web application built with **NestJS**, **Fastif
 - System statistics and analytics
 - Bulk operations support
 
+### IoT Device Management
+- **IoT Dashboard** - Real-time monitoring interface for IoT devices
+- **IoT Settings** - Configuration panel for REST API settings
+- **Simulated device management** - Support for 1000 simulated devices (simdevice0001-simdevice1000)
+- **Bulk operations** - Start, stop, and reboot all devices at once
+- **Device range configuration** - Target specific device ranges for operations
+- **Action logging** - Track all configuration changes and operations
+- **REST API integration** - Configure external IoT API endpoints
+
+### News System
+- Admin-only news creation and management
+- Published/Draft status control
+- News listing and detail pages
+- Author attribution
+- Recent news display on dashboard
+
 ### UI/UX
 - **Responsive design** - Mobile, tablet, and desktop friendly
 - **Bootstrap 5** with modern, clean design
 - **Enterprise light color scheme**
 - **Professional navigation** with user-context menus
-- Sections for "Recent News", "Chat with GPT" (placeholder), and "Future Plans"
+- Sections for "Recent News", "IoT Dashboard", and "Settings"
 
 ## 📋 Prerequisites
 
@@ -291,6 +307,11 @@ Cookie: auth_token={jwt_token}
 - **Blog List** (`/blog/list`) - Browse all blog posts
 - **Create Blog** (`/blog/create-page`) - Create new blog post
 - **Blog Detail** (`/blog/{id}/view`) - View single blog post
+- **News List** (`/news/list`) - Browse all news articles
+- **News Detail** (`/news/{id}/view`) - View single news article
+- **Create News** (`/news/create-page`) - Create news article (admin only)
+- **IoT Dashboard** (`/iot-dashboard`) - Monitor IoT devices (authenticated)
+- **IoT Settings** (`/iot-settings`) - Configure IoT device settings (authenticated)
 - **Admin Dashboard** (`/admin/dashboard`) - Admin control panel (admin only)
 - **User Management** (`/admin/users-page`) - Manage users (admin only)
 - **Blog Management** (`/admin/blogs-page`) - Manage blogs (admin only)

@@ -140,7 +140,7 @@ export class BlogService {
   async getTrendingTags(limit: number = 10): Promise<{ name: string; count: number }[]> {
     const result = await this.tagRepository
       .createQueryBuilder('tag')
-      .leftJoin('tag.blogs', 'blog')
+      .innerJoin('tag.blogs', 'blog')
       .select('tag.name', 'name')
       .addSelect('COUNT(blog.id)', 'count')
       .where('blog.isPublished = :isPublished', { isPublished: true })
