@@ -34,12 +34,14 @@ WORKDIR /app
 COPY --chown=appuser:appuser . .
 # Set environment variables for production
 ENV NODE_ENV=production
-# Install production dependencies
-RUN npm ci --only=production
-# Switch to non-root user
-USER appuser
-# Build the application
+# Install all dependencies (including dev) so build tools like the Nest CLI are available
+RUN npm ci
+# Build the application (requires devDeps like @nestjs/cli)
 RUN npm run build
+# Prune devDependencies and keep only production deps to reduce image size
+RUN npm prune --production
+# Switch to non-root user for running the app
+USER appuser
 # Health check
 HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
     CMD python -c "import requests; requests.get('http://localhost:8000/health', timeout=10)" || exit 1
