@@ -37,7 +37,8 @@ ENV NODE_ENV=production
 # Install all dependencies (including dev) so build tools like the Nest CLI are available
 RUN npm ci
 # Build the application (requires devDeps like @nestjs/cli)
-RUN npm run build
+# Call the local binary directly to avoid 'nest: not found' in some build environments
+RUN if [ -x ./node_modules/.bin/nest ]; then ./node_modules/.bin/nest build; else npm run build; fi
 # Switch to non-root user for running the app
 USER appuser
 # Health check
