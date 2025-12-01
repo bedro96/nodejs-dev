@@ -26,8 +26,8 @@ FROM node:24-alpine AS node-production
 # Create app directory and user
 RUN addgroup -S appuser && adduser -S -G appuser appuser
 # Create necessary directories and set permissions
-RUN mkdir -p /app /app/http /app/console \
-    && chown -R appuser:appuser /app /app/http /app/console
+RUN mkdir -p /app /app/http /app/console /app/src \
+    && chown -R appuser:appuser /app /app/http /app/console /app/src
 # Set working directory
 WORKDIR /app
 # Copy application files
@@ -38,8 +38,6 @@ ENV NODE_ENV=production
 RUN npm ci
 # Build the application (requires devDeps like @nestjs/cli)
 RUN npm run build
-# Prune devDependencies and keep only production deps to reduce image size
-RUN npm prune --production
 # Switch to non-root user for running the app
 USER appuser
 # Health check
