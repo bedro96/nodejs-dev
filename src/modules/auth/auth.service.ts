@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, BadRequestException, Logger } from '@nestjs/common';
+import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -13,8 +13,6 @@ import { LoginDto } from './dto/login.dto';
 
 @Injectable()
 export class AuthService {
-  private readonly logger = new Logger(AuthService.name);
-
   constructor(
     @InjectRepository(User)
     private userRepository: Repository<User>,
@@ -98,14 +96,8 @@ export class AuthService {
     const payload = { sub: user.id, email: user.email, role: user.role };
     const access_token = this.jwtService.sign(payload);
 
-    try {
-      // Store token in Redis with expiration
-      await this.redisService.set(`auth:${user.id}`, access_token, 7 * 24 * 60 * 60); // 7 days
-    } catch (error) {
-      // Log error but don't fail login if Redis is unavailable
-      this.logger.warn(`Failed to store token in Redis: ${error.message}`);
-      // The JWT token will still work for authentication based on signature validation
-    }
+    // Store token in Redis with expiration
+    await this.redisService.set(`auth:${user.id}`, access_token, 7 * 24 * 60 * 60); // 7 days
 
     return {
       access_token,
@@ -148,13 +140,8 @@ export class AuthService {
   }
 
   async logout(userId: string): Promise<{ message: string }> {
-    try {
-      // Remove token from Redis
-      await this.redisService.del(`auth:${userId}`);
-    } catch (error) {
-      // Log error but don't fail logout if Redis is unavailable
-      this.logger.warn(`Failed to remove token from Redis: ${error.message}`);
-    }
+    // Remove token from Redis
+    await this.redisService.del(`auth:${userId}`);
     return { message: 'Logged out successfully' };
   }
 
