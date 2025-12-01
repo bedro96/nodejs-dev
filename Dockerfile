@@ -24,7 +24,7 @@ CMD ["npm", "run", "dev"]
 # -------------------------
 FROM node:24-alpine AS node-production
 # Create app directory and user
-RUN groupadd -r appuser && useradd -r -g appuser -m appuser
+RUN addgroup -S appuser && adduser -S -G appuser appuser
 # Create necessary directories and set permissions
 RUN mkdir -p /app /app/http /app/console \
     && chown -R appuser:appuser /app /app/http /app/console
@@ -32,16 +32,21 @@ RUN mkdir -p /app /app/http /app/console \
 WORKDIR /app
 # Copy application files
 COPY --chown=appuser:appuser . .
-# Switch to non-root user
-USER appuser
-# Create virtual environment with uv and install dependencies
-RUN npm install
 # Set environment variables for production
 ENV NODE_ENV=production
+# Install production dependencies
+RUN npm ci --only=production
+# Switch to non-root user
+USER appuser
+# Install all dependencies (including dev) for build step
+RUN npm install
+# Health check
+HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
+    CMD python -c "import requests; requests.get('http://localhost:8000/health', timeout=10)" || exit 1
 # Expose port
 EXPOSE 8000
 # Start production command
-CMD ["npm", "run"]
+CMD ["npm", "run", "start:prod"]
 
 # -------------------------
 # Python Production stage
