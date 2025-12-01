@@ -125,11 +125,20 @@ Create a PostgreSQL database:
 createdb nodejs_dev
 ```
 
-The application will automatically sync the database schema in development mode. For production, use migrations:
+**Run database migrations** (required for production and recommended for development):
 ```bash
-npm run migration:generate -- src/database/migrations/InitialMigration
 npm run migration:run
 ```
+
+This will create all necessary tables including:
+- `users` - User accounts
+- `blogs` - Blog posts
+- `news` - News articles
+- `tags` - Blog tags
+- `comments` - Blog comments
+- `email_verifications` - Email verification tokens
+
+**Note:** In development mode with `synchronize: true`, tables are auto-created, but running migrations is still recommended. In production, migrations are **required** as `synchronize` is disabled for safety.
 
 ### 5. Start Redis
 Ensure Redis is running:

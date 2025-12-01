@@ -33,12 +33,19 @@ Get up and running with the Enterprise Web Application in minutes!
    
    The default values in `.env.example` work with the Docker setup!
 
-4. **Start the application**
+4. **Run database migrations**
+   ```bash
+   npm run migration:run
+   ```
+   
+   This creates all necessary database tables (users, blogs, news, tags, comments, etc.)
+
+5. **Start the application**
    ```bash
    npm run start:dev
    ```
 
-5. **Access the application**
+6. **Access the application**
    - Open your browser: http://localhost:3000
    - Register a new account
    - Check console for email verification link (in development mode)
@@ -97,12 +104,19 @@ docker-compose down -v
    
    Edit `.env` with your database credentials if different from defaults.
 
-4. **Start the application**
+4. **Run database migrations**
+   ```bash
+   npm run migration:run
+   ```
+   
+   This creates all necessary database tables.
+
+5. **Start the application**
    ```bash
    npm run start:dev
    ```
 
-5. **Access the application**
+6. **Access the application**
    - Open your browser: http://localhost:3000
 
 ## First Steps After Installation
@@ -210,6 +224,14 @@ PORT=3001
 - Make sure PostgreSQL is running: `pg_isready`
 - Check database credentials in `.env`
 - Verify database exists: `psql -l | grep nodejs_dev`
+
+### "relation 'news' does not exist" Error
+This error occurs when the database migrations haven't been run. To fix:
+```bash
+npm run migration:run
+```
+
+This creates all required tables including the `news` table. In production environments, always run migrations before starting the application.
 
 ### Redis Connection Error
 - Make sure Redis is running: `redis-cli ping`
