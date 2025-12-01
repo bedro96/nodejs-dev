@@ -53,7 +53,7 @@ To remove volumes (data):
 docker-compose down -v
 ```
 
-## Option 2: Manual Setup
+## Option 2: Manual Setup 
 
 ### Prerequisites
 - Node.js 18+
