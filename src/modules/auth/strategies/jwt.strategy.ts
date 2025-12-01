@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, Logger } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
@@ -7,6 +7,8 @@ import { RedisService } from '../../../config/redis.config';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
+  private readonly logger = new Logger(JwtStrategy.name);
+
   constructor(
     private configService: ConfigService,
     private redisService: RedisService,
@@ -40,9 +42,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       }
     } catch (error) {
       // If Redis is down or unavailable, log the error but still validate the JWT signature
-      console.error('Redis validation error:', error.message);
+      this.logger.warn(`Redis validation error: ${error.message}`);
+      // SECURITY NOTE: This fallback behavior allows the app to function when Redis is unavailable
+      // However, it means revoked tokens (from logout) will still be accepted as valid
+      // For production, consider: implementing alternative token blacklist, circuit breaker pattern,
+      // or requiring Redis to be available for authentication
       // In this case, we rely on JWT signature validation which already passed
-      // This allows the app to function even if Redis is temporarily unavailable
     }
 
     return {
