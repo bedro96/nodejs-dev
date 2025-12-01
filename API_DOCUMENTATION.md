@@ -4,7 +4,7 @@ Complete API reference for the Enterprise Web Application.
 
 ## Base URL
 ```
-http://localhost:3000
+http://localhost:8000
 ```
 
 ## Authentication
