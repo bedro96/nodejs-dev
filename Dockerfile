@@ -32,14 +32,14 @@ RUN mkdir -p /app /app/http /app/console \
 WORKDIR /app
 # Copy application files
 COPY --chown=appuser:appuser . .
-# Set environment variables for production
-ENV NODE_ENV=production
-# rebuild
+# Install dependencies
+RUN npm ci
+# nest build
 RUN npx --yes nest build
-# Install production dependencies
-RUN npm ci --only=production
 # Switch to non-root user
 USER appuser
+# Set environment variables for production
+ENV NODE_ENV=production
 # Health check
 HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
     CMD python -c "import requests; requests.get('http://localhost:8000/health', timeout=10)" || exit 1
