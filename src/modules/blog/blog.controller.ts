@@ -9,6 +9,7 @@ import {
   Query,
   UseGuards,
   Req,
+  Res,
   Render,
   BadRequestException,
 } from '@nestjs/common';
@@ -238,9 +239,20 @@ export class BlogController {
   }
 
   @Get('my-blogs')
-  @UseGuards(JwtAuthGuard)
-  async myBlogs(@Req() req) {
-    return this.blogService.findByUser(req.user.sub);
+  @UseGuards(OptionalJwtAuthGuard)
+  async myBlogs(@Req() req, @Res() reply) {
+    // If user is authenticated, show their blogs; otherwise show empty list with CTA
+    const user = req.user;
+    const blogs = user ? await this.blogService.findByUser(user.sub) : [];
+    const data = {
+      title: 'My Blogs',
+      user,
+      blogs,
+      currentPage: 1,
+      totalPages: 1,
+    };
+    // Use the underlying view engine to force HTML render regardless of Accept header
+    return reply.view('blog-list', data);
   }
 
   @Get('list')
