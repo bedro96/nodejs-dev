@@ -70,6 +70,35 @@
 
 <div class="row">
     <div class="col-md-8 mb-4">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="bi bi-newspaper" style="font-size: 1rem;"></i> Recent News</h4>
+                <a href="/news/list" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {{#if recentNews}}
+                {{#if recentNews.length}}
+                <div class="list-group list-group-flush">
+                    {{#each recentNews}}
+                    <a href="/news/{{this.id}}/view" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{this.title}}</h6>
+                            <small class="text-muted">{{formatDate this.createdAt}}</small>
+                        </div>
+                        <p class="mb-1 text-muted">{{substring this.content 0 100}}...</p>
+                        <small class="text-muted"><i class="bi bi-person" style="font-size: 0.75rem;"></i> {{this.author.fullName}}</small>
+                    </a>
+                    {{/each}}
+                </div>
+                {{else}}
+                <p class="text-muted mb-0">No news available yet.</p>
+                {{/if}}
+                {{else}}
+                <p class="text-muted mb-0">No news available yet.</p>
+                {{/if}}
+            </div>
+        </div>
+
         <div class="card">
             <div class="card-header">
                 <h4 class="mb-0"><i class="bi bi-list-task" style="font-size: 1rem;"></i> Quick Actions</h4>
@@ -87,6 +116,9 @@
                     </a>
                     <a href="/iot-dashboard" class="list-group-item list-group-item-action">
                         <i class="bi bi-cpu text-warning" style="font-size: 0.9rem;"></i> IoT Device Monitor
+                    </a>
+                    <a href="/news/list" class="list-group-item list-group-item-action">
+                        <i class="bi bi-newspaper text-danger" style="font-size: 0.9rem;"></i> Browse All News
                     </a>
                 </div>
             </div>

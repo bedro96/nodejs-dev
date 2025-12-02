@@ -96,4 +96,28 @@ export class AdminController {
     await this.adminService.deleteBlog(id);
     return { message: 'Blog deleted successfully' };
   }
+
+  @Get('news')
+  async getNews(@Query('page') page: string = '1', @Query('limit') limit: string = '20') {
+    return this.adminService.getAllNews(+page, +limit);
+  }
+
+  @Get('news-page')
+  @Render('admin/news')
+  async newsPage(@Req() req, @Query('page') page: string = '1') {
+    const { news, total } = await this.adminService.getAllNews(+page, 20);
+    return {
+      title: 'News Management',
+      user: req.user,
+      news,
+      currentPage: +page,
+      totalPages: Math.ceil(total / 20),
+    };
+  }
+
+  @Delete('news/:id')
+  async deleteNews(@Param('id') id: string) {
+    await this.adminService.deleteNews(id);
+    return { message: 'News deleted successfully' };
+  }
 }

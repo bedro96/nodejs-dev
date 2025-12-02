@@ -1,0 +1,91 @@
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-newspaper" style="font-size: 1.5rem;"></i> News Management</h1>
+        <div class="d-flex gap-2">
+            <a href="/news/create-page" class="btn btn-primary">
+                <i class="bi bi-plus-circle" style="font-size: 0.85rem;"></i> Create News
+            </a>
+            <a href="/admin/dashboard" class="btn btn-secondary">
+                <i class="bi bi-arrow-left" style="font-size: 0.85rem;"></i> Back to Admin
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each news}}
+                    <tr>
+                        <td>
+                            <a href="/news/{{this.id}}/view" target="_blank">{{this.title}}</a>
+                        </td>
+                        <td>{{this.author.fullName}}</td>
+                        <td>{{formatDate this.createdAt}}</td>
+                        <td>
+                            <a href="/news/{{this.id}}/edit-page" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-pencil" style="font-size: 0.75rem;"></i> Edit
+                            </a>
+                            <button class="btn btn-outline-danger btn-sm" onclick="deleteNews('{{this.id}}')">
+                                <i class="bi bi-trash" style="font-size: 0.75rem;"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{{#if (gt totalPages 1)}}
+<nav aria-label="News pagination" class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {{#if (eq currentPage 1)}}disabled{{/if}}">
+            <a class="page-link" href="?page={{subtract currentPage 1}}">Previous</a>
+        </li>
+        {{#times totalPages}}
+        <li class="page-item {{#if (eq this ../currentPage)}}active{{/if}}">
+            <a class="page-link" href="?page={{this}}">{{this}}</a>
+        </li>
+        {{/times}}
+        <li class="page-item {{#if (eq currentPage totalPages)}}disabled{{/if}}">
+            <a class="page-link" href="?page={{add currentPage 1}}">Next</a>
+        </li>
+    </ul>
+</nav>
+{{/if}}
+
+<script>
+async function deleteNews(newsId) {
+    if (!confirm('Are you sure you want to delete this news item?')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/admin/news/${newsId}`, {
+            method: 'DELETE',
+            credentials: 'include'
+        });
+
+        if (response.ok) {
+            showToast('News deleted successfully!', 'success');
+            location.reload();
+        } else {
+            showToast('Failed to delete news', 'danger');
+        }
+    } catch (error) {
+        showToast('An error occurred', 'danger');
+    }
+}
+</script>

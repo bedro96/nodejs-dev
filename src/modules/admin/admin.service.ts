@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User, UserRole } from '../../database/entities/user.entity';
 import { Blog } from '../../database/entities/blog.entity';
+import { News } from '../../database/entities/news.entity';
 
 @Injectable()
 export class AdminService {
@@ -11,6 +12,8 @@ export class AdminService {
     private userRepository: Repository<User>,
     @InjectRepository(Blog)
     private blogRepository: Repository<Blog>,
+    @InjectRepository(News)
+    private newsRepository: Repository<News>,
   ) {}
 
   async getAllUsers(
@@ -78,17 +81,41 @@ export class AdminService {
     await this.blogRepository.remove(blog);
   }
 
+  async getAllNews(
+    page: number = 1,
+    limit: number = 20,
+  ): Promise<{ news: News[]; total: number }> {
+    const [news, total] = await this.newsRepository.findAndCount({
+      relations: ['author'],
+      order: { createdAt: 'DESC' },
+      skip: (page - 1) * limit,
+      take: limit,
+    });
+
+    return { news, total };
+  }
+
+  async deleteNews(id: string): Promise<void> {
+    const news = await this.newsRepository.findOne({ where: { id } });
+    if (!news) {
+      throw new NotFoundException('News not found');
+    }
+    await this.newsRepository.remove(news);
+  }
+
   async getStatistics() {
     const totalUsers = await this.userRepository.count();
     const activeUsers = await this.userRepository.count({ where: { isActive: true } });
     const totalBlogs = await this.blogRepository.count();
     const publishedBlogs = await this.blogRepository.count({ where: { isPublished: true } });
+    const totalNews = await this.newsRepository.count();
 
     return {
       totalUsers,
       activeUsers,
       totalBlogs,
       publishedBlogs,
+      totalNews,
     };
   }
 }

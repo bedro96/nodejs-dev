@@ -1,0 +1,66 @@
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="bi bi-pencil-square" style="font-size: 1rem;"></i> Edit News</h3>
+            </div>
+            <div class="card-body p-4">
+                <form id="newsForm">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="title" name="title" value="{{news.title}}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="content" class="form-label">Content</label>
+                        <textarea class="form-control" id="content" name="content" rows="10" required>{{news.content}}</textarea>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle" style="font-size: 0.9rem;"></i> Update News
+                        </button>
+                        <a href="/news/list" class="btn btn-secondary">
+                            <i class="bi bi-x-circle" style="font-size: 0.9rem;"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('newsForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = {
+        title: document.getElementById('title').value,
+        content: document.getElementById('content').value
+    };
+
+    try {
+        const response = await fetch('/news/{{news.id}}', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData),
+            credentials: 'include'
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            showToast('News updated successfully!', 'success');
+            setTimeout(() => {
+                window.location.href = '/news/list';
+            }, 1000);
+        } else {
+            showToast(data.message || 'Failed to update news', 'danger');
+        }
+    } catch (error) {
+        showToast('An error occurred. Please try again.', 'danger');
+    }
+});
+</script>

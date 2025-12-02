@@ -60,6 +60,22 @@
     </div>
 </div>
 
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">Total News</h6>
+                        <h2 class="mb-0">{{stats.totalNews}}</h2>
+                    </div>
+                    <i class="bi bi-newspaper" style="font-size: 1.8rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="row">
     <div class="col-md-6 mb-4">
         <div class="card">
@@ -73,6 +89,9 @@
                     </a>
                     <a href="/admin/blogs-page" class="list-group-item list-group-item-action">
                         <i class="bi bi-journal-text text-success" style="font-size: 0.9rem;"></i> Manage Blogs
+                    </a>
+                    <a href="/admin/news-page" class="list-group-item list-group-item-action">
+                        <i class="bi bi-newspaper text-danger" style="font-size: 0.9rem;"></i> Manage News
                     </a>
                     <a href="/dashboard" class="list-group-item list-group-item-action">
                         <i class="bi bi-house text-info" style="font-size: 0.9rem;"></i> Back to Dashboard
