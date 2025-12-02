@@ -136,9 +136,16 @@ Or using a database client like pgAdmin, DBeaver, or TablePlus.
 - Write your content
 - Publish or save as draft
 
-### 5. Access Admin Panel
+### 5. Create News Items (Admin Only)
+- If you're an admin, navigate to "Admin Dashboard"
+- Click "Manage News" or visit `/admin/news-page`
+- Click "Create News"
+- Write your news content with title and description
+- News will be displayed on all users' dashboards (4 most recent)
+
+### 6. Access Admin Panel
 - If you're an admin, you'll see the "Admin" link in the navbar
-- Manage users and blog posts from the admin panel
+- Manage users, blog posts, and news from the admin panel
 
 ## Development Tips
 

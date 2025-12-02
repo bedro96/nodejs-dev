@@ -46,6 +46,15 @@ Successfully implemented a complete enterprise-grade web application as specifie
 - [x] View individual blog posts
 - [x] Author attribution
 
+### ✅ News Board System
+- [x] Admin-only news creation
+- [x] Create news with title and content
+- [x] Update and delete news (admin only)
+- [x] View all news items (public)
+- [x] Display 4 most recent news on dashboard
+- [x] News list and detail pages
+- [x] Admin news management page
+
 ### ✅ Database
 - [x] All operations through TypeORM
 - [x] PostgreSQL backend
@@ -151,6 +160,13 @@ nodejs-dev/
 - isPublished (boolean)
 - createdAt, updatedAt (timestamps)
 
+**news**
+- id (UUID, PK)
+- title (string)
+- content (text)
+- authorId (UUID, FK to users)
+- createdAt, updatedAt (timestamps)
+
 **email_verifications**
 - id (UUID, PK)
 - userId (UUID, FK to users)
@@ -194,6 +210,20 @@ nodejs-dev/
 - GET /admin/blogs - List all blogs (paginated)
 - GET /admin/blogs-page - Blogs management page (HTML)
 - DELETE /admin/blogs/:id - Delete blog
+- GET /admin/news - List all news (paginated)
+- GET /admin/news-page - News management page (HTML)
+- DELETE /admin/news/:id - Delete news
+
+**News:**
+- POST /news - Create news (admin only)
+- GET /news - List all news (paginated)
+- GET /news/:id - Get single news item
+- GET /news/:id/view - View news page (HTML)
+- PUT /news/:id - Update news (admin only)
+- DELETE /news/:id - Delete news (admin only)
+- GET /news/list - News list page (HTML)
+- GET /news/create-page - Create news page (HTML, admin only)
+- GET /news/:id/edit-page - Edit news page (HTML, admin only)
 
 **Pages:**
 - GET / - Homepage
@@ -252,14 +282,19 @@ nodejs-dev/
 1. Home - Hero section, features, recent news, GPT section, future plans
 2. Register - User registration form
 3. Login - Authentication form
-4. Dashboard - User overview with quick actions
+4. Dashboard - User overview with quick actions and recent news (4 items)
 5. Profile - User profile management
 6. Blog List - Browse all blog posts
 7. Blog Detail - View single blog post
 8. Blog Create - Create new blog post
-9. Admin Dashboard - System statistics
-10. Admin Users - User management interface
-11. Admin Blogs - Blog management interface
+9. News List - Browse all news items
+10. News Detail - View single news item
+11. News Create - Create new news (admin only)
+12. News Edit - Edit news (admin only)
+13. Admin Dashboard - System statistics (including news count)
+14. Admin Users - User management interface
+15. Admin Blogs - Blog management interface
+16. Admin News - News management interface
 
 **Components:**
 - Navigation bar with user menu

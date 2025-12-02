@@ -28,10 +28,18 @@ A professional, enterprise-grade web application built with **NestJS**, **Fastif
 - Author attribution
 - Recent posts display
 
+### News Board
+- Admin-only news creation and management
+- Create, update, and delete news items
+- Display 4 most recent news on user dashboard
+- All users can view news items
+- News list and detail pages for public viewing
+
 ### Admin Panel
 - Comprehensive admin dashboard
 - User management interface
 - Blog post management
+- News management (admin-only creation, update, delete)
 - System statistics and analytics
 - Bulk operations support
 
@@ -286,14 +294,19 @@ Cookie: auth_token={jwt_token}
 - **Home** (`/`) - Landing page with feature highlights
 - **Register** (`/register`) - User registration form
 - **Login** (`/login`) - User login form
-- **Dashboard** (`/dashboard`) - User dashboard (authenticated)
+- **Dashboard** (`/dashboard`) - User dashboard (authenticated) with recent news
 - **Profile** (`/user/profile-page`) - User profile management
 - **Blog List** (`/blog/list`) - Browse all blog posts
 - **Create Blog** (`/blog/create-page`) - Create new blog post
 - **Blog Detail** (`/blog/{id}/view`) - View single blog post
+- **News List** (`/news/list`) - Browse all news items
+- **News Detail** (`/news/{id}/view`) - View single news item
+- **Create News** (`/news/create-page`) - Create new news (admin only)
+- **Edit News** (`/news/{id}/edit-page`) - Edit news (admin only)
 - **Admin Dashboard** (`/admin/dashboard`) - Admin control panel (admin only)
 - **User Management** (`/admin/users-page`) - Manage users (admin only)
 - **Blog Management** (`/admin/blogs-page`) - Manage blogs (admin only)
+- **News Management** (`/admin/news-page`) - Manage news (admin only)
 
 ## 🏗️ Project Structure
 
@@ -313,6 +326,7 @@ nodejs-dev/
 │   │   ├── auth/            # Authentication module
 │   │   ├── blog/            # Blog module
 │   │   ├── email/           # Email service
+│   │   ├── news/            # News module
 │   │   └── user/            # User module
 │   ├── app.module.ts
 │   ├── app.controller.ts

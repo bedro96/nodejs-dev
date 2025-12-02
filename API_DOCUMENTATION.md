@@ -614,6 +614,223 @@ Delete any blog post.
 
 ---
 
+## News Endpoints
+
+All news creation, update, and deletion endpoints require admin role authentication.
+
+### Create News
+Create a new news item (admin only).
+
+**Endpoint:** `POST /news`
+
+**Authentication:** Required (Admin role)
+
+**Headers:**
+```
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "title": "Breaking News Title",
+  "content": "This is the full content of the news article..."
+}
+```
+
+**Fields:**
+- `title`: Required, string
+- `content`: Required, string
+
+**Response:** `201 Created`
+```json
+{
+  "id": "uuid",
+  "title": "Breaking News Title",
+  "content": "This is the full content...",
+  "authorId": "admin-user-uuid",
+  "createdAt": "2024-01-01T00:00:00.000Z",
+  "updatedAt": "2024-01-01T00:00:00.000Z"
+}
+```
+
+---
+
+### Get All News
+Get paginated list of all news items.
+
+**Endpoint:** `GET /news?page={page}&limit={limit}`
+
+**Query Parameters:**
+- `page`: Optional, page number (default: 1)
+- `limit`: Optional, items per page (default: 10, max: 100)
+
+**Response:** `200 OK`
+```json
+{
+  "news": [
+    {
+      "id": "uuid",
+      "title": "News Title",
+      "content": "Content...",
+      "authorId": "admin-uuid",
+      "author": {
+        "id": "admin-uuid",
+        "fullName": "Admin User",
+        "email": "admin@example.com"
+      },
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z"
+    }
+  ],
+  "total": 25
+}
+```
+
+---
+
+### Get Single News Item
+Get a specific news item by ID.
+
+**Endpoint:** `GET /news/{id}`
+
+**Path Parameters:**
+- `id`: News item UUID
+
+**Response:** `200 OK`
+```json
+{
+  "id": "uuid",
+  "title": "News Title",
+  "content": "Full content...",
+  "authorId": "admin-uuid",
+  "author": {
+    "id": "admin-uuid",
+    "fullName": "Admin User",
+    "email": "admin@example.com"
+  },
+  "createdAt": "2024-01-01T00:00:00.000Z",
+  "updatedAt": "2024-01-01T00:00:00.000Z"
+}
+```
+
+**Errors:**
+- `404 Not Found`: News item not found
+
+---
+
+### Update News
+Update an existing news item (admin only).
+
+**Endpoint:** `PUT /news/{id}`
+
+**Authentication:** Required (Admin role)
+
+**Path Parameters:**
+- `id`: News item UUID
+
+**Headers:**
+```
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "title": "Updated Title",
+  "content": "Updated content..."
+}
+```
+
+**Response:** `200 OK`
+```json
+{
+  "id": "uuid",
+  "title": "Updated Title",
+  "content": "Updated content...",
+  "updatedAt": "2024-01-01T00:00:00.000Z"
+}
+```
+
+**Errors:**
+- `403 Forbidden`: Not an admin user
+- `404 Not Found`: News item not found
+
+---
+
+### Delete News
+Delete a news item (admin only).
+
+**Endpoint:** `DELETE /news/{id}`
+
+**Authentication:** Required (Admin role)
+
+**Path Parameters:**
+- `id`: News item UUID
+
+**Response:** `200 OK`
+```json
+{
+  "message": "News item deleted successfully"
+}
+```
+
+**Errors:**
+- `403 Forbidden`: Not an admin user
+- `404 Not Found`: News item not found
+
+---
+
+### Get All News (Admin)
+Get all news items from admin panel.
+
+**Endpoint:** `GET /admin/news?page={page}&limit={limit}`
+
+**Authentication:** Required (Admin role)
+
+**Query Parameters:**
+- `page`: Optional, page number (default: 1)
+- `limit`: Optional, items per page (default: 20)
+
+**Response:** `200 OK`
+```json
+{
+  "news": [
+    {
+      "id": "uuid",
+      "title": "News Title",
+      "authorId": "admin-uuid",
+      "author": {
+        "fullName": "Admin User"
+      },
+      "createdAt": "2024-01-01T00:00:00.000Z"
+    }
+  ],
+  "total": 50
+}
+```
+
+---
+
+### Delete News (Admin)
+Delete any news item from admin panel.
+
+**Endpoint:** `DELETE /admin/news/{id}`
+
+**Authentication:** Required (Admin role)
+
+**Path Parameters:**
+- `id`: News item UUID
+
+**Response:** `200 OK`
+```json
+{
+  "message": "News deleted successfully"
+}
+```
+
+---
+
 ## Error Codes
 
 ### 400 Bad Request
