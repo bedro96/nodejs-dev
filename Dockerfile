@@ -36,6 +36,8 @@ COPY --chown=appuser:appuser . .
 ENV NODE_ENV=production
 # Install production dependencies
 RUN npm ci --only=production
+# rebuild
+RUN npm run build
 # Switch to non-root user
 USER appuser
 # Health check
