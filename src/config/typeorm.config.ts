@@ -3,7 +3,6 @@ import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { DataSource, DataSourceOptions } from 'typeorm';
 import { User } from '../database/entities/user.entity';
 import { Blog } from '../database/entities/blog.entity';
-import { News } from '../database/entities/news.entity';
 import { EmailVerification } from '../database/entities/email-verification.entity';
 import { Tag } from '../database/entities/tag.entity';
 import { Comment } from '../database/entities/comment.entity';
@@ -15,7 +14,7 @@ export const typeOrmConfig = (configService: ConfigService): TypeOrmModuleOption
   username: configService.get('DB_USERNAME'),
   password: configService.get('DB_PASSWORD'),
   database: configService.get('DB_DATABASE'),
-  entities: [User, Blog, News, EmailVerification, Tag, Comment],
+  entities: [User, Blog, EmailVerification, Tag, Comment],
   synchronize: configService.get('NODE_ENV') === 'development',
   logging: configService.get('NODE_ENV') === 'development',
   // Use SSL when connecting to managed Azure Database for PostgreSQL
@@ -42,7 +41,7 @@ const dataSourceOptions: DataSourceOptions = {
   username: process.env.DB_USERNAME || 'flask_app_connector',
   password: process.env.DB_PASSWORD || 'Rhrmagml1!',
   database: process.env.DB_DATABASE || 'nestjs_prdb',
-  entities: [User, Blog, News, EmailVerification, Tag, Comment],
+  entities: [User, Blog, EmailVerification, Tag, Comment],
   migrations: isProduction ? ['dist/database/migrations/*.js'] : ['src/database/migrations/*.ts'],
   synchronize: false,
   ssl: useSsl ? { rejectUnauthorized: false } : false,
