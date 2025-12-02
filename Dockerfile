@@ -37,6 +37,8 @@ ENV NODE_ENV=production
 # Install production dependencies
 RUN npm ci --only=production
 # rebuild
+RUN npx --yes nest build
+# Run the build to produce dist/ (use npx to ensure nest CLI is available)
 RUN npm run build
 # Switch to non-root user
 USER appuser
