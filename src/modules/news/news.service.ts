@@ -47,10 +47,7 @@ export class NewsService {
   async update(id: string, userId: string, updateNewsDto: UpdateNewsDto): Promise<News> {
     const news = await this.findOne(id);
 
-    if (news.authorId !== userId) {
-      throw new ForbiddenException('You can only update your own news items');
-    }
-
+    // Admin can update any news item (controller already enforces admin role)
     Object.assign(news, updateNewsDto);
     return await this.newsRepository.save(news);
   }
@@ -58,10 +55,7 @@ export class NewsService {
   async delete(id: string, userId: string): Promise<void> {
     const news = await this.findOne(id);
 
-    if (news.authorId !== userId) {
-      throw new ForbiddenException('You can only delete your own news items');
-    }
-
+    // Admin can delete any news item (controller already enforces admin role)
     await this.newsRepository.remove(news);
   }
 

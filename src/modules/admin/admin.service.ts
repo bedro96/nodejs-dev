@@ -81,10 +81,7 @@ export class AdminService {
     await this.blogRepository.remove(blog);
   }
 
-  async getAllNews(
-    page: number = 1,
-    limit: number = 20,
-  ): Promise<{ news: News[]; total: number }> {
+  async getAllNews(page: number = 1, limit: number = 20): Promise<{ news: News[]; total: number }> {
     const [news, total] = await this.newsRepository.findAndCount({
       relations: ['author'],
       order: { createdAt: 'DESC' },
