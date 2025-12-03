@@ -1,0 +1,70 @@
+
+name: Certbot DNS-01 (Cloudflare) Issue/Renew
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *" # 매일 KST 기준 새벽에 실행(러너는 UTC이므로 필요 시 조정)
+
+jobs:
+  issue_or_renew:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (optional if you store outputs in repo)
+        uses: actions/checkout@v4
+
+      - name: Prepare output dirs
+        run: |
+          mkdir -p certs
+          mkdir -p cloudflare
+
+      - name: Write Cloudflare INI (credentials) securely
+        shell: bash
+        run: |
+          cat > cloudflare/cloudflare.ini <<'EOF'
+          dns_cloudflare_api_token = $CF_API_TOKEN
+          EOF
+          chmod 600 cloudflare/cloudflare.ini
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+
+      # 먼저 Let's Encrypt STAGING으로 '드라이런' 검증 (강력 권장)
+      - name: Dry-run with staging (no real certificate, no rate limit)
+        run: |
+          docker run --rm \
+            -v $PWD/certs:/etc/letsencrypt \
+            -v $PWD/cloudflare:/cloudflare \
+            certbot/dns-cloudflare:v2.11.0 \
+            certonly \
+            --dns-cloudflare \
+            --dns-cloudflare-credentials /cloudflare/cloudflare.ini \
+            --dns-cloudflare-propagation-seconds 30 \
+            --staging \
+            --agree-tos --no-eff-email \
+            --email "${CERTBOT_EMAIL}" \
+            -d cosine-similarity.com -d *.cosine-similarity.com
+        env:
+          CERTBOT_EMAIL: ${{ secrets.CERTBOT_EMAIL }}
+
+      # 실제 발급 (staging 검증이 통과한 뒤에만 켜두세요)
+      - name: Issue/Renew production certificates
+        run: |
+          docker run --rm \
+            -v $PWD/certs:/etc/letsencrypt \
+            -v $PWD/cloudflare:/cloudflare \
+            certbot/dns-cloudflare:v2.11.0 \
+            renew --dns-cloudflare \
+            --dns-cloudflare-credentials /cloudflare/cloudflare.ini \
+            --dns-cloudflare-propagation-seconds 30 \
+            --agree-tos --no-eff-email \
+            --email "${CERTBOT_EMAIL}"
+        env:
+          CERTBOT_EMAIL: ${{ secrets.CERTBOT_EMAIL }}
+
+      # 인증서 산출물 업로드 (Artifacts로 보관하거나, Key Vault/ACS 등 외부로 배포)
+      - name: Upload cert artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: letsencrypt-certs
+          path: certs/
+          retention-days: 7
