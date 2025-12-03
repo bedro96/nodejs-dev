@@ -35,7 +35,7 @@ jobs:
           docker run --rm \
             -v $PWD/certs:/etc/letsencrypt \
             -v $PWD/cloudflare:/cloudflare \
-            certbot/dns-cloudflare:v2.11.0 \
+            certbot/dns-cloudflare:amd64-latest \
             certonly \
             --dns-cloudflare \
             --dns-cloudflare-credentials /cloudflare/cloudflare.ini \
@@ -54,7 +54,7 @@ jobs:
           docker run --rm \
             -v $PWD/certs:/etc/letsencrypt \
             -v $PWD/cloudflare:/cloudflare \
-            certbot/dns-cloudflare:v2.11.0 \
+            certbot/dns-cloudflare:amd64-latest \
             renew --dns-cloudflare \
             --dns-cloudflare-credentials /cloudflare/cloudflare.ini \
             --dns-cloudflare-propagation-seconds 30 \
