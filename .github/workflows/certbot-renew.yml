@@ -8,7 +8,7 @@ on:
 
 permissions:
   id-token: write
-  contents: read
+  contents: write  # checkout 용
   actions: write  # artifact 업로드/다운로드용
 
 jobs:
@@ -70,8 +70,11 @@ jobs:
             --email "${CERTBOT_EMAIL}"
         env:
           CERTBOT_EMAIL: ${{ secrets.CERTBOT_EMAIL }}
-      
+
+
+      ####################################################
       # 인증서 산출물 업로드 (Artifacts로 보관하거나, Key Vault/ACS 등 외부로# 권한 수정 (Docker가 root로 생성한 파일들을 runner가 읽을 수 있도록)
+      ####################################################
       - name: Fix cert permissions
         run: |
           sudo chown -R $(id -u):$(id -g) certs/
@@ -84,3 +87,45 @@ jobs:
           path: certs/
           retention-days: 7
           overwrite: true
+
+      ####################################################
+      # ① PEM → PFX 변환
+      ####################################################
+      - name: Create PFX from certbot PEM files
+        run: |
+          CERT_DIR="./certs/live/cosine-similarity.com"
+          PRIV="$CERT_DIR/privkey.pem"
+          FULL="$CERT_DIR/fullchain.pem"
+
+          if [ ! -f "$PRIV" ] || [ ! -f "$FULL" ]; then
+            echo "PEM files not found!"
+            exit 1
+          fi
+
+          openssl pkcs12 -export \
+            -out certs/cert_bundle.pfx \
+            -inkey "$PRIV" \
+            -in "$FULL" \
+            -password pass:${{ secrets.CERT_PASSWORD }}
+
+      ####################################################
+      # ② Azure 로그인
+      ####################################################
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      ####################################################
+      # ③ KeyVault에 PFX 업로드
+      ####################################################
+      - name: Upload PFX to Azure KeyVault
+        run: |
+          az keyvault certificate import \
+            --vault-name "${{ secrets.KV_NAME }}" \
+            --name "${{ secrets.CERT_NAME }}" \
+            --file "certs/cert_bundle.pfx" \
+            --password "${{ secrets.CERT_PASSWORD }}"
