@@ -40,6 +40,7 @@ jobs:
             --dns-cloudflare \
             --dns-cloudflare-credentials /cloudflare/cloudflare.ini \
             --dns-cloudflare-propagation-seconds 30 \
+            --preferred-challenges dns-01 \
             --staging \
             --agree-tos --no-eff-email \
             --email "${CERTBOT_EMAIL}" \
@@ -58,6 +59,7 @@ jobs:
             renew --dns-cloudflare \
             --dns-cloudflare-credentials /cloudflare/cloudflare.ini \
             --dns-cloudflare-propagation-seconds 30 \
+            --preferred-challenges dns-01 \
             --agree-tos --no-eff-email \
             --email "${CERTBOT_EMAIL}"
         env:
