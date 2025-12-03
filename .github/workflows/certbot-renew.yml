@@ -1,10 +1,14 @@
 
-name: Certbot DNS-01 (Cloudflare) Issue/Renew
+name: Certbot DNS-01 (Cloudflare) certificate Issue/Renew
 
 on:
   workflow_dispatch:
   schedule:
     - cron: "0 3 * * *" # 매일 KST 기준 새벽에 실행(러너는 UTC이므로 필요 시 조정)
+
+permissions:
+  id-token: write
+  contents: read
 
 jobs:
   issue_or_renew:
@@ -23,6 +27,7 @@ jobs:
         run: |
           echo "dns_cloudflare_api_token = ${{ secrets.CF_API_TOKEN }}" > cloudflare/cloudflare.ini
           chmod 600 cloudflare/cloudflare.ini
+
       - name: Debug - Check file exists
         run: |
           ls -la cloudflare/
@@ -67,8 +72,9 @@ jobs:
 
       # 인증서 산출물 업로드 (Artifacts로 보관하거나, Key Vault/ACS 등 외부로 배포)
       - name: Upload cert artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5.0.0
         with:
           name: letsencrypt-certs
           path: certs/
           retention-days: 7
+          overwrite: true
