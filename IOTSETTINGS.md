@@ -1,6 +1,6 @@
 # IoT Settings Documentation (IOTSETTINGS.md)
 
-## 📋 목차 (Table of Contents)
+## 📋 목차 (Table of Contents) 
 
 1. [개요 (Overview)](#개요-overview)
 2. [현재 구현 상태 (Current Implementation Status)](#현재-구현-상태-current-implementation-status)
