@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { News } from '../../database/entities/news.entity';
@@ -44,6 +44,7 @@ export class NewsService {
     return news;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async update(id: string, userId: string, updateNewsDto: UpdateNewsDto): Promise<News> {
     const news = await this.findOne(id);
 
@@ -52,6 +53,7 @@ export class NewsService {
     return await this.newsRepository.save(news);
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async delete(id: string, userId: string): Promise<void> {
     const news = await this.findOne(id);
 
