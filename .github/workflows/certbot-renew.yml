@@ -21,12 +21,12 @@ jobs:
       - name: Write Cloudflare INI (credentials) securely
         shell: bash
         run: |
-          cat > cloudflare/cloudflare.ini <<'EOF'
-          dns_cloudflare_api_token = $CF_API_TOKEN
-          EOF
+          echo "dns_cloudflare_api_token = ${{ secrets.CF_API_TOKEN }}" > cloudflare/cloudflare.ini
           chmod 600 cloudflare/cloudflare.ini
-        env:
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      - name: Debug - Check file exists
+        run: |
+          ls -la cloudflare/
+          cat cloudflare/cloudflare.ini | sed 's/=.*/= [REDACTED]/'  # 토큰 숨기면서 확인
 
       # 먼저 Let's Encrypt STAGING으로 '드라이런' 검증 (강력 권장)
       - name: Dry-run with staging (no real certificate, no rate limit)
