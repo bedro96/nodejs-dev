@@ -30,6 +30,7 @@ jobs:
 
       # 먼저 Let's Encrypt STAGING으로 '드라이런' 검증 (강력 권장)
       - name: Dry-run with staging (no real certificate, no rate limit)
+        id: dryrun
         run: |
           docker run --rm \
             -v $PWD/certs:/etc/letsencrypt \
@@ -48,6 +49,7 @@ jobs:
 
       # 실제 발급 (staging 검증이 통과한 뒤에만 켜두세요)
       - name: Issue/Renew production certificates
+        if: ${{ steps.dryrun.outcome == 'success' }}
         run: |
           docker run --rm \
             -v $PWD/certs:/etc/letsencrypt \
