@@ -70,8 +70,13 @@ jobs:
             --email "${CERTBOT_EMAIL}"
         env:
           CERTBOT_EMAIL: ${{ secrets.CERTBOT_EMAIL }}
-
-      # 인증서 산출물 업로드 (Artifacts로 보관하거나, Key Vault/ACS 등 외부로 배포)
+      
+      # 인증서 산출물 업로드 (Artifacts로 보관하거나, Key Vault/ACS 등 외부로# 권한 수정 (Docker가 root로 생성한 파일들을 runner가 읽을 수 있도록)
+      - name: Fix cert permissions
+        run: |
+          sudo chown -R $(id -u):$(id -g) certs/
+          sudo chmod -R 755 certs/
+          
       - name: Upload cert artifacts
         uses: actions/upload-artifact@v5.0.0
         with:
