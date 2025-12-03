@@ -8,7 +8,8 @@ on:
 
 permissions:
   id-token: write
-  contents: write
+  contents: read
+  actions: write  # artifact 업로드/다운로드용
 
 jobs:
   issue_or_renew:
