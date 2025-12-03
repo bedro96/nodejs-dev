@@ -30,10 +30,12 @@ RUN mkdir -p /app /app/http /app/console \
     && chown -R appuser:appuser /app /app/http /app/console
 # Set working directory
 WORKDIR /app
+# package file복사
+COPY --chown=appuser:appuser package*.json ./
+# dependencies 설치
+RUN npm ci
 # Copy application files
 COPY --chown=appuser:appuser . .
-# Install dependencies
-RUN npm ci
 # nest build
 RUN npx --yes nest build
 # Switch to non-root user
