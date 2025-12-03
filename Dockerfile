@@ -18,10 +18,10 @@ EXPOSE 8000 9229
 # Start command
 CMD ["npm", "run", "dev"]
 
-# -------------------------
+# ---------------------------
 # nodejs Production stage
 # docker build --target node-production으로 선택.
-# -------------------------
+# ---------------------------
 FROM node:24-alpine AS node-production
 # Create app directory and user
 RUN addgroup -S appuser && adduser -S -G appuser appuser
@@ -30,6 +30,10 @@ RUN mkdir -p /app /app/http /app/console /app/src \
     && chown -R appuser:appuser /app /app/http /app/console /app/src
 # Set working directory
 WORKDIR /app
+# package file복사
+COPY --chown=appuser:appuser package*.json ./
+# dependencies 설치
+RUN npm ci
 # Copy application files
 COPY --chown=appuser:appuser . .
 # Install all dependencies (including dev) so build tools like the Nest CLI are available
