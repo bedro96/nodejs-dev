@@ -13,6 +13,12 @@ export class NewsService {
     private newsRepository: Repository<News>,
   ) {}
 
+  private validateAdminAccess(userRole: UserRole): void {
+    if (userRole !== UserRole.ADMIN) {
+      throw new ForbiddenException('Only admins can perform this action');
+    }
+  }
+
   async create(userId: string, createNewsDto: CreateNewsDto): Promise<News> {
     const news = this.newsRepository.create({
       ...createNewsDto,
@@ -62,11 +68,7 @@ export class NewsService {
     updateNewsDto: UpdateNewsDto,
   ): Promise<News> {
     const news = await this.findOne(id);
-
-    // Only admins can update news
-    if (userRole !== UserRole.ADMIN) {
-      throw new ForbiddenException('Only admins can update news');
-    }
+    this.validateAdminAccess(userRole);
 
     Object.assign(news, updateNewsDto);
     return await this.newsRepository.save(news);
@@ -74,11 +76,7 @@ export class NewsService {
 
   async delete(id: string, userId: string, userRole: UserRole): Promise<void> {
     const news = await this.findOne(id);
-
-    // Only admins can delete news
-    if (userRole !== UserRole.ADMIN) {
-      throw new ForbiddenException('Only admins can delete news');
-    }
+    this.validateAdminAccess(userRole);
 
     await this.newsRepository.remove(news);
   }
