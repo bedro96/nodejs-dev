@@ -33,6 +33,7 @@ WORKDIR /app
 # package file복사
 COPY --chown=appuser:appuser package*.json ./
 # dependencies 설치
+RUN npm install
 RUN npm ci
 # Copy application files
 COPY --chown=appuser:appuser . .
