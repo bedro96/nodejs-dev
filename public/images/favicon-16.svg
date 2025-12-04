@@ -1,14 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
   <defs>
-    <linearGradient id="gradTheta16" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
-    </linearGradient>
+    <marker id="arrowA16" markerWidth="6" markerHeight="6" refX="5" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,0 0,5 6,2.5" fill="#e74c3c"/>
+    </marker>
+    <marker id="arrowB16" markerWidth="6" markerHeight="6" refX="5" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,0 0,5 6,2.5" fill="#3498db"/>
+    </marker>
   </defs>
-  <circle cx="8" cy="8" r="6" fill="none" stroke="url(#gradTheta16)" stroke-width="1" opacity="0.4"/>
-  <line x1="8" y1="8" x2="14" y2="8" stroke="url(#gradTheta16)" stroke-width="1.5"/>
-  <line x1="8" y1="8" x2="12" y2="4" stroke="url(#gradTheta16)" stroke-width="1.5"/>
-  <path d="M 11 8 A 3 3 0 0 1 10 6" fill="none" stroke="#764ba2" stroke-width="1"/>
-  <circle cx="8" cy="8" r="1" fill="#764ba2"/>
-  <text x="10" y="7" font-family="Times New Roman, serif" font-size="3" font-weight="bold" fill="#764ba2">θ</text>
+  <!-- Coordinate axes -->
+  <line x1="2" y1="14" x2="15" y2="14" stroke="#95a5a6" stroke-width="0.5" opacity="0.4"/>
+  <line x1="2" y1="14" x2="2" y2="2" stroke="#95a5a6" stroke-width="0.5" opacity="0.4"/>
+  
+  <!-- Vector A (red) -->
+  <line x1="2" y1="14" x2="6" y2="5" stroke="#e74c3c" stroke-width="1.5" marker-end="url(#arrowA16)"/>
+  <text x="5" y="4" font-family="Arial, sans-serif" font-size="3.5" font-weight="bold" fill="#e74c3c">A</text>
+  
+  <!-- Vector B (blue) -->
+  <line x1="2" y1="14" x2="13" y2="8" stroke="#3498db" stroke-width="1.5" marker-end="url(#arrowB16)"/>
+  <text x="12.5" y="7" font-family="Arial, sans-serif" font-size="3.5" font-weight="bold" fill="#3498db">B</text>
+  
+  <!-- Angle arc -->
+  <path d="M 5 14 A 3 3 0 0 1 4 12" fill="none" stroke="#764ba2" stroke-width="0.8"/>
+  <text x="4.5" y="12.5" font-family="Times New Roman, serif" font-size="2.5" font-weight="bold" fill="#764ba2">θ</text>
+  
+  <!-- Origin point -->
+  <circle cx="2" cy="14" r="0.8" fill="#2c3e50"/>
 </svg>
