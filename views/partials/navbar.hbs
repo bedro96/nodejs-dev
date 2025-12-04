@@ -12,14 +12,11 @@
                     <a class="nav-link" href="/"><i class="bi bi-house" style="font-size: 0.85rem;"></i> Home</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/blog/list"><i class="bi bi-journal-text" style="font-size: 0.85rem;"></i> Blog</a>
+                    <a class="nav-link" href="/blog/list"><i class="bi bi-journal-text" style="font-size: 0.85rem;"></i> Research</a>
                 </li>
                 {{#if user}}
                 <li class="nav-item">
                     <a class="nav-link" href="/dashboard"><i class="bi bi-speedometer2" style="font-size: 0.85rem;"></i> Dashboard</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/iot-dashboard"><i class="bi bi-cpu" style="font-size: 0.85rem;"></i> IoT Monitor</a>
                 </li>
                 {{#if (eq user.role "admin")}}
                 <li class="nav-item">

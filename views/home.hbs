@@ -3,6 +3,7 @@
     <div class="col-12">
         <div class="card bg-primary text-white">
             <div class="card-body text-center py-5">
+
                 <h1 class="display-4 mb-3"><span style="color: #764ba2; font-size: 2.5rem; font-weight: bold; font-family: 'Times New Roman', serif;">θ</span> Welcome to Cosine Similarity</h1>
                 <p class="lead mb-4">AI-powered platform for embedding similarity analysis, semantic search, and intelligent content comparison using advanced machine learning techniques</p>
                 {{#unless user}}
@@ -10,7 +11,7 @@
                 <a href="/login" class="btn btn-outline-light btn-lg"><i class="bi bi-box-arrow-in-right" style="font-size: 1rem;"></i> Sign In</a>
                 {{else}}
                 <a href="/dashboard" class="btn btn-light btn-lg me-2"><i class="bi bi-speedometer2" style="font-size: 1rem;"></i> Dashboard</a>
-                <a href="/iot-dashboard" class="btn btn-warning btn-lg"><i class="bi bi-cpu" style="font-size: 1rem;"></i> IoT Monitor</a>
+                <a href="/blog/list" class="btn btn-outline-light btn-lg"><i class="bi bi-journal-text" style="font-size: 1rem;"></i> Explore Content</a>
                 {{/unless}}
             </div>
         </div>
@@ -49,7 +50,7 @@
     <div class="col-md-3 mb-4">
         <div class="card h-100">
             <div class="card-body text-center">
-                <i class="bi bi-speedometer2 text-info" style="font-size: 2rem;"></i>
+                <i class="bi bi-speedometer2 text-warning" style="font-size: 2rem;"></i>
                 <h5 class="card-title mt-3">High Performance</h5>
                 <p class="card-text small">Built on Fastify and NestJS for lightning-fast embedding comparisons.</p>
             </div>
