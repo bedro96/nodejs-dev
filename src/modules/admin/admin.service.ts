@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User, UserRole } from '../../database/entities/user.entity';
 import { Blog } from '../../database/entities/blog.entity';
+import { News } from '../../database/entities/news.entity';
 
 @Injectable()
 export class AdminService {
@@ -11,6 +12,8 @@ export class AdminService {
     private userRepository: Repository<User>,
     @InjectRepository(Blog)
     private blogRepository: Repository<Blog>,
+    @InjectRepository(News)
+    private newsRepository: Repository<News>,
   ) {}
 
   async getAllUsers(
@@ -76,6 +79,20 @@ export class AdminService {
       throw new NotFoundException('Blog not found');
     }
     await this.blogRepository.remove(blog);
+  }
+
+  async getAllNews(
+    page: number = 1,
+    limit: number = 20,
+  ): Promise<{ news: News[]; total: number }> {
+    const [news, total] = await this.newsRepository.findAndCount({
+      relations: ['author'],
+      order: { createdAt: 'DESC' },
+      skip: (page - 1) * limit,
+      take: limit,
+    });
+
+    return { news, total };
   }
 
   async getStatistics() {

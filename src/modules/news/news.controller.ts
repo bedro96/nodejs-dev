@@ -9,6 +9,7 @@ import {
   Query,
   UseGuards,
   Req,
+  Render,
 } from '@nestjs/common';
 import { NewsService } from './news.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -37,6 +38,17 @@ export class NewsController {
   @Get('top')
   async findTop(@Query('limit') limit: string = '4') {
     return this.newsService.findTop(+limit);
+  }
+
+  @Get('create-page')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @Render('news-create')
+  createPage(@Req() req) {
+    return {
+      title: 'Create News',
+      user: req.user,
+    };
   }
 
   @Get(':id')
