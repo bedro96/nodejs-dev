@@ -11,6 +11,10 @@ permissions:
   contents: write  # checkout 용
   actions: write  # artifact 업로드/다운로드용
 
+env:
+  VAULT_NAME : kunhokeyvault
+  CERT_NAME : cosine-similarity
+
 jobs:
   issue_or_renew:
     runs-on: ubuntu-latest
@@ -109,14 +113,13 @@ jobs:
             -password pass:${{ secrets.CERT_PASSWORD }}
 
       ####################################################
-      # ② Azure 로그인
+      # ② Azure 로그인 via OIDC
       ####################################################
-      - name: Azure Login
-        uses: azure/login@v2
+      - name: Azure Login via OIDC
+        uses: azure/login@v1
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          secret: ${{ secrets.AZURE_CLIENT_SECRET }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       ####################################################
@@ -125,7 +128,7 @@ jobs:
       - name: Upload PFX to Azure KeyVault
         run: |
           az keyvault certificate import \
-            --vault-name "${{ secrets.KV_NAME }}" \
-            --name "${{ secrets.CERT_NAME }}" \
-            --file "certs/cert_bundle.pfx" \
+            --vault-name "${{ env.VAULT_NAME }}" \
+            --name "${{ env.CERT_NAME }}" \
+            --file certs/cert_bundle.pfx \
             --password "${{ secrets.CERT_PASSWORD }}"
