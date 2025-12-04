@@ -62,10 +62,16 @@ export class NewsService {
   }
 
   async getRecentNews(limit: number = 4): Promise<News[]> {
-    return await this.newsRepository.find({
-      relations: ['author'],
-      order: { createdAt: 'DESC' },
-      take: limit,
-    });
+    try {
+      return await this.newsRepository.find({
+        relations: ['author'],
+        order: { createdAt: 'DESC' },
+        take: limit,
+      });
+    } catch (error) {
+      // Return empty array if news table doesn't exist yet (migration not run)
+      // This prevents dashboard from crashing when news table is not created
+      return [];
+    }
   }
 }
