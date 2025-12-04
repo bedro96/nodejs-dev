@@ -24,25 +24,30 @@ export class EmailService {
     const mailOptions = {
       from: this.configService.get('SMTP_FROM'),
       to: email,
-      subject: 'Verify Your Email Address',
+      subject: 'Verify Your Email Address - Cosine Similarity',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2>Welcome, ${name}!</h2>
-          <p>Thank you for registering. Please verify your email address by clicking the button below:</p>
-          <div style="text-align: center; margin: 30px 0;">
-            <a href="${verificationUrl}" 
-               style="background-color: #007bff; color: white; padding: 12px 30px; 
-                      text-decoration: none; border-radius: 5px; display: inline-block;">
-              Verify Email
-            </a>
+          <div style="text-align: center; padding: 20px 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 10px 10px 0 0;">
+            <h2 style="margin: 0;">Welcome to Cosine Similarity!</h2>
           </div>
-          <p>Or copy and paste this link in your browser:</p>
-          <p style="word-break: break-all; color: #666;">${verificationUrl}</p>
-          <p>This link will expire in 24 hours.</p>
-          <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
-          <p style="color: #999; font-size: 12px;">
-            If you didn't create an account, please ignore this email.
-          </p>
+          <div style="padding: 30px; background: white;">
+            <p>Hello ${name},</p>
+            <p>Thank you for joining Cosine Similarity, the AI-powered embedding comparison platform. Please verify your email address by clicking the button below:</p>
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${verificationUrl}" 
+                 style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 14px 32px; 
+                        text-decoration: none; border-radius: 6px; display: inline-block; font-weight: 600;">
+                Verify Email Address
+              </a>
+            </div>
+            <p>Or copy and paste this link in your browser:</p>
+            <p style="word-break: break-all; color: #667eea; background: #f5f7fa; padding: 10px; border-radius: 4px;">${verificationUrl}</p>
+            <p style="color: #666;">This verification link will expire in 24 hours.</p>
+            <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
+            <p style="color: #999; font-size: 12px;">
+              If you didn't create an account on Cosine Similarity, please ignore this email.
+            </p>
+          </div>
         </div>
       `,
     };

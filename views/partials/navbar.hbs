@@ -1,7 +1,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark">
     <div class="container">
         <a class="navbar-brand" href="/">
-            <i class="bi bi-lightning-charge-fill" style="color: #FFD700; font-size: 1.2rem;"></i> SPARK
+            <i class="bi bi-diagram-3-fill" style="color: #667eea; font-size: 1.2rem;"></i> Cosine Similarity
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
@@ -12,14 +12,11 @@
                     <a class="nav-link" href="/"><i class="bi bi-house" style="font-size: 0.85rem;"></i> Home</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/blog/list"><i class="bi bi-journal-text" style="font-size: 0.85rem;"></i> Blog</a>
+                    <a class="nav-link" href="/blog/list"><i class="bi bi-journal-text" style="font-size: 0.85rem;"></i> Research</a>
                 </li>
                 {{#if user}}
                 <li class="nav-item">
                     <a class="nav-link" href="/dashboard"><i class="bi bi-speedometer2" style="font-size: 0.85rem;"></i> Dashboard</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/iot-dashboard"><i class="bi bi-cpu" style="font-size: 0.85rem;"></i> IoT Monitor</a>
                 </li>
                 {{#if (eq user.role "admin")}}
                 <li class="nav-item">
