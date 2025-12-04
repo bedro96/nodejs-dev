@@ -1,21 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
   <defs>
-    <linearGradient id="aiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="gradTheta16" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
       <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
     </linearGradient>
   </defs>
-  <circle cx="8" cy="8" r="2" fill="url(#aiGrad)"/>
-  <line x1="8" y1="8" x2="4" y2="3" stroke="#667eea" stroke-width="1" opacity="0.8"/>
-  <line x1="8" y1="8" x2="12" y2="3" stroke="#667eea" stroke-width="1" opacity="0.8"/>
-  <line x1="8" y1="8" x2="3" y2="10" stroke="#764ba2" stroke-width="1" opacity="0.8"/>
-  <line x1="8" y1="8" x2="13" y2="10" stroke="#764ba2" stroke-width="1" opacity="0.8"/>
-  <line x1="8" y1="8" x2="6" y2="14" stroke="#f093fb" stroke-width="1" opacity="0.8"/>
-  <line x1="8" y1="8" x2="10" y2="14" stroke="#f093fb" stroke-width="1" opacity="0.8"/>
-  <circle cx="4" cy="3" r="1.2" fill="#667eea"/>
-  <circle cx="12" cy="3" r="1.2" fill="#764ba2"/>
-  <circle cx="3" cy="10" r="1.2" fill="#667eea"/>
-  <circle cx="13" cy="10" r="1.2" fill="#764ba2"/>
-  <circle cx="6" cy="14" r="1.2" fill="#f093fb"/>
-  <circle cx="10" cy="14" r="1.2" fill="#f093fb"/>
+  <circle cx="8" cy="8" r="6" fill="none" stroke="url(#gradTheta16)" stroke-width="1" opacity="0.4"/>
+  <line x1="8" y1="8" x2="14" y2="8" stroke="url(#gradTheta16)" stroke-width="1.5"/>
+  <line x1="8" y1="8" x2="12" y2="4" stroke="url(#gradTheta16)" stroke-width="1.5"/>
+  <path d="M 11 8 A 3 3 0 0 1 10 6" fill="none" stroke="#764ba2" stroke-width="1"/>
+  <circle cx="8" cy="8" r="1" fill="#764ba2"/>
+  <text x="10" y="7" font-family="Times New Roman, serif" font-size="3" font-weight="bold" fill="#764ba2">θ</text>
 </svg>
