@@ -3,7 +3,7 @@
 # docker build --target node-dev으로 선택.
 # -------------------------
 FROM node:24-alpine AS node-dev
-# Create app directory 
+# Create app directory
 RUN mkdir -p /app /app/http /app/console
 # Set working directory
 WORKDIR /app
@@ -36,9 +36,6 @@ COPY --chown=appuser:appuser package*.json ./
 RUN npm ci
 # Copy application files
 COPY --chown=appuser:appuser . .
-# Install all dependencies (including dev) so build tools like the Nest CLI are available
-# NOTE: don't set NODE_ENV=production until after build, otherwise npm may omit devDeps
-RUN npm ci
 # Build the application using local binary (if available)
 RUN if [ -x ./node_modules/.bin/nest ]; then ./node_modules/.bin/nest build; else npx nest build; fi
 # Remove devDependencies to keep the final image small
