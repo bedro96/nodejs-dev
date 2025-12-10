@@ -104,7 +104,7 @@ async function bootstrap() {
 
   // Enable CORS if needed
   app.enableCors({
-    origin: process.env.APP_URL || 'http://localhost:3000',
+    origin: process.env.APP_URL || 'http://localhost:8000',
     credentials: true,
   });
 
