@@ -762,25 +762,6 @@ The dark mode uses Bootstrap 5's `data-bs-theme` attribute system for optimal pe
 ### Usage
 Click the moon/sun icon in the navbar to toggle between light and dark themes. Your preference is automatically saved and restored on future visits.
 
-## 📦 Production Deployment
-
-1. Build the application:
-```bash
-npm run build
-```
-
-2. Set environment variables for production
-
-3. Run database migrations:
-```bash
-npm run migration:run
-```
-
-4. Start the application:
-```bash
-npm run start:prod
-```
-
 ## 🤝 Contributing
 
 1. Fork the repository
