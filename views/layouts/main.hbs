@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,16 +27,29 @@
             --bg-light: #ffffff;
             --bg-lighter: #f5f7fa;
         }
+
+        /* Dark mode color overrides */
+        [data-bs-theme="dark"] {
+            --bg-light: #1a1d23;
+            --bg-lighter: #0d1117;
+            --dark-color: #e9ecef;
+            --light-color: #212529;
+        }
         
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background-color: var(--bg-lighter);
             min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
         
         .navbar {
             background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        [data-bs-theme="dark"] .navbar {
+            background: linear-gradient(135deg, #1a1d23 0%, #0d1117 100%);
         }
         
         .navbar-brand {
@@ -55,12 +68,29 @@
             border-radius: 10px;
             box-shadow: 0 0 15px rgba(0,0,0,0.05);
             margin-bottom: 1.5rem;
+            background-color: var(--bg-light);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        [data-bs-theme="dark"] .card {
+            background-color: var(--bg-light);
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
         }
         
         .card-header {
             background-color: var(--bg-light);
             border-bottom: 2px solid var(--bg-lighter);
             font-weight: 600;
+        }
+
+        [data-bs-theme="dark"] .card-header {
+            background-color: var(--bg-light);
+            border-bottom-color: #30363d;
+        }
+
+        [data-bs-theme="dark"] .card-footer {
+            background-color: var(--bg-light);
+            border-top-color: #30363d;
         }
         
         .btn {
@@ -75,10 +105,45 @@
             padding: 2rem 0;
             margin-top: 3rem;
         }
+
+        [data-bs-theme="dark"] .footer {
+            background-color: #0d1117;
+            border-top: 1px solid #30363d;
+        }
         
         .form-control:focus, .form-select:focus {
             border-color: var(--primary-color);
             box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+
+        /* Dark mode specific styles */
+        [data-bs-theme="dark"] .list-group-item {
+            background-color: var(--bg-light);
+            color: var(--dark-color);
+            border-color: #30363d;
+        }
+
+        [data-bs-theme="dark"] .list-group-item:hover {
+            background-color: #21262d;
+        }
+
+        [data-bs-theme="dark"] .badge {
+            color: #fff;
+        }
+
+        /* Theme toggle button */
+        .theme-toggle {
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: white;
+            font-size: 1.2rem;
+            padding: 0.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
         }
         
         /* Mobile responsive */
@@ -115,6 +180,47 @@
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // Dark mode management
+        const getStoredTheme = () => localStorage.getItem('theme');
+        const setStoredTheme = theme => localStorage.setItem('theme', theme);
+        const getPreferredTheme = () => {
+            const storedTheme = getStoredTheme();
+            if (storedTheme) {
+                return storedTheme;
+            }
+            return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        };
+
+        const setTheme = theme => {
+            document.documentElement.setAttribute('data-bs-theme', theme);
+            updateThemeIcon(theme);
+        };
+
+        const updateThemeIcon = theme => {
+            const themeIcon = document.getElementById('theme-icon');
+            if (themeIcon) {
+                themeIcon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
+            }
+        };
+
+        const toggleTheme = () => {
+            const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            setStoredTheme(newTheme);
+            setTheme(newTheme);
+        };
+
+        // Initialize theme on page load
+        setTheme(getPreferredTheme());
+
+        // Listen for system theme changes
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+            const storedTheme = getStoredTheme();
+            if (!storedTheme) {
+                setTheme(e.matches ? 'dark' : 'light');
+            }
+        });
+
         // Toast notification helper
         function showToast(message, type = 'info') {
             const toastHtml = `

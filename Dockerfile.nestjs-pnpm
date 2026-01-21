@@ -1,0 +1,78 @@
+# -------------------------
+# NestJS Production Dockerfile with pnpm
+# Optimized for Azure Container Registry and Azure Container Apps
+# -------------------------
+
+# Stage 1: Dependencies
+FROM node:20-alpine AS dependencies
+
+# Install pnpm
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+# Create app directory
+WORKDIR /app
+
+# Copy package files
+COPY package.json package-lock.json* pnpm-lock.yaml* ./
+
+# Install dependencies with pnpm
+RUN pnpm install --frozen-lockfile --prod=false
+
+# Stage 2: Build
+FROM node:20-alpine AS builder
+
+# Install pnpm
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+WORKDIR /app
+
+# Copy dependencies from previous stage
+COPY --from=dependencies /app/node_modules ./node_modules
+
+# Copy application source
+COPY . .
+
+# Build the application
+RUN pnpm run build
+
+# Remove dev dependencies
+RUN pnpm prune --prod
+
+# Stage 3: Production
+FROM node:20-alpine AS production
+
+# Install pnpm
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+# Create non-root user
+RUN addgroup -S appuser && adduser -S -G appuser appuser
+
+# Create app directory and set ownership
+RUN mkdir -p /app /app/uploads /app/public && \
+    chown -R appuser:appuser /app
+
+WORKDIR /app
+
+# Copy built application from builder stage
+COPY --from=builder --chown=appuser:appuser /app/dist ./dist
+COPY --from=builder --chown=appuser:appuser /app/node_modules ./node_modules
+COPY --from=builder --chown=appuser:appuser /app/views ./views
+COPY --from=builder --chown=appuser:appuser /app/public ./public
+COPY --from=builder --chown=appuser:appuser /app/package.json ./package.json
+
+# Switch to non-root user
+USER appuser
+
+# Set environment variables for production
+ENV NODE_ENV=production \
+    PORT=8000
+
+# Health check for Azure Container Apps
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD node -e "require('http').get('http://localhost:8000/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
+
+# Expose port
+EXPOSE 8000
+
+# Start the application
+CMD ["node", "dist/main"]

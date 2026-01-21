@@ -198,6 +198,10 @@
         padding: 8px;
         border-radius: 6px;
     }
+
+    [data-bs-theme="dark"] .device-grid {
+        background-color: #0d1117;
+    }
     
     .device-pixel {
         width: 100%;
@@ -229,6 +233,10 @@
         border-bottom: 1px solid #eee;
         font-size: 0.75rem;
     }
+
+    [data-bs-theme="dark"] .alert-list .alert-item {
+        border-bottom-color: #30363d;
+    }
     
     .alert-list .alert-item:last-child {
         border-bottom: none;
@@ -238,6 +246,23 @@
     .alert-item.warning { border-left: 3px solid #ffc107; }
     .alert-item.info { border-left: 3px solid #0dcaf0; }
 
+    /* Dark mode for status cards */
+    [data-bs-theme="dark"] .card[style*="background-color: #e8f5e9"] {
+        background-color: #0d3818 !important;
+    }
+
+    [data-bs-theme="dark"] .card[style*="background-color: #fff8e1"] {
+        background-color: #3d2f0d !important;
+    }
+
+    [data-bs-theme="dark"] .card[style*="background-color: #ffebee"] {
+        background-color: #3d0d0d !important;
+    }
+
+    [data-bs-theme="dark"] .card[style*="background-color: #eceff1"] {
+        background-color: #1a1d23 !important;
+    }
+
     /* Grafana-style dark theme for charts */
     .card {
         border-radius: 6px;
@@ -246,6 +271,10 @@
     .progress {
         background-color: #e9ecef;
         border-radius: 3px;
+    }
+
+    [data-bs-theme="dark"] .progress {
+        background-color: #30363d;
     }
 </style>
 
