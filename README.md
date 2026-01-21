@@ -1,6 +1,6 @@
 # Cosine Similarity - AI Embedding Comparison Platform
 
-A professional, AI-powered embedding comparison platform built with **NestJS**, **Fastify**, **TypeORM**, **JWT authentication**, **PostgreSQL**, and **Redis**. Cosine Similarity specializes in semantic search, vector similarity calculations, and machine learning embeddings comparison. The platform features user registration with email verification, content management, admin panel, and responsive Bootstrap 5 UI.
+A professional, AI-powered embedding comparison platform built with **NestJS**, **Fastify**, **TypeORM**, **JWT authentication**, **PostgreSQL**, and **Redis**. Cosine Similarity specializes in semantic search, vector similarity calculations, and machine learning embeddings comparison. The platform features user registration with email verification, content management, admin panel, responsive Bootstrap 5 UI with **dark mode support**, and is optimized for deployment on **Azure Container Registry** and **Azure Container Apps**.
 
 ## 🚀 Features
 
@@ -46,10 +46,19 @@ A professional, AI-powered embedding comparison platform built with **NestJS**, 
 ### UI/UX
 - **Responsive design** - Mobile, tablet, and desktop friendly
 - **Bootstrap 5** with modern, AI-themed design
+- **Dark mode support** - Toggle between light and dark themes with localStorage persistence
 - **AI-inspired color scheme** with purple gradient accents
-- **Professional navigation** with user-context menus
+- **Professional navigation** with user-context menus and theme toggle
 - Sections for "Recent News", "AI-Powered Semantic Search", and "Future Plans"
 - Custom neural network-inspired icons and branding
+- IoT Device Monitor with Grafana-style visualizations
+
+### IoT Device Monitoring
+- Real-time monitoring of 1,000 simulated IoT devices
+- Interactive device grid with status visualization
+- System health metrics and analytics
+- Alert management system
+- Device type and location tracking
 
 ## 📋 Prerequisites
 
@@ -57,22 +66,33 @@ Before you begin, ensure you have the following installed:
 - **Node.js** (v18 or higher)
 - **PostgreSQL** (v14 or higher)
 - **Redis** (v6 or higher)
-- **npm** or **yarn**
+- **pnpm** (v8 or higher) - Recommended package manager
+- **Docker** (optional, for containerized deployment)
 
 ## 🛠️ Installation
 
-### 1. Clone the repository
+### Option 1: Local Development with pnpm (Recommended)
+
+#### 1. Clone the repository
 ```bash
 git clone https://github.com/bedro96/nodejs-dev.git
 cd nodejs-dev
 ```
 
-### 2. Install dependencies
+#### 2. Install pnpm (if not already installed)
 ```bash
-npm install
+npm install -g pnpm
+# or
+corepack enable
+corepack prepare pnpm@latest --activate
 ```
 
-### 3. Configure environment variables
+#### 3. Install dependencies
+```bash
+pnpm install
+```
+
+#### 4. Configure environment variables
 Copy the example environment file and update with your configuration:
 ```bash
 cp .env.example .env
@@ -112,7 +132,7 @@ SMTP_PASSWORD=your-app-password
 SMTP_FROM=noreply@yourapp.com
 ```
 
-### 4. Set up the database
+#### 5. Set up the database
 Create a PostgreSQL database:
 ```bash
 createdb nodejs_dev
@@ -120,30 +140,132 @@ createdb nodejs_dev
 
 The application will automatically sync the database schema in development mode. For production, use migrations:
 ```bash
-npm run migration:generate -- src/database/migrations/InitialMigration
-npm run migration:run
+pnpm run migration:generate -- src/database/migrations/InitialMigration
+pnpm run migration:run
 ```
 
-### 5. Start Redis
+#### 6. Start Redis
 Ensure Redis is running:
 ```bash
 redis-server
 ```
 
-### 6. Run the application
+#### 7. Run the application
 
 **Development mode:**
 ```bash
-npm run start:dev
+pnpm run start:dev
 ```
 
 **Production mode:**
 ```bash
-npm run build
-npm run start:prod
+pnpm run build
+pnpm run start:prod
 ```
 
 The application will be available at `http://localhost:3000`
+
+### Option 2: Docker Deployment
+
+#### Build and run with Docker (using pnpm)
+
+```bash
+# Build the Docker image
+docker build -f Dockerfile.nestjs-pnpm -t nodejs-dev:latest .
+
+# Run the container
+docker run -p 8000:8000 \
+  -e NODE_ENV=production \
+  -e DB_HOST=your_db_host \
+  -e DB_PORT=5432 \
+  -e DB_USERNAME=postgres \
+  -e DB_PASSWORD=your_password \
+  -e DB_DATABASE=nodejs_dev \
+  -e REDIS_HOST=your_redis_host \
+  -e REDIS_PORT=6379 \
+  -e JWT_SECRET=your_jwt_secret \
+  nodejs-dev:latest
+```
+
+#### Using Docker Compose (recommended for local development)
+```bash
+docker-compose up -d
+```
+
+### Option 3: Azure Container Apps Deployment
+
+#### Prerequisites
+- Azure CLI installed and authenticated
+- Azure Container Registry (ACR) created
+- Azure Container Apps environment created
+
+#### 1. Build and push to Azure Container Registry
+
+```bash
+# Login to Azure
+az login
+
+# Login to ACR
+az acr login --name <your-acr-name>
+
+# Build and push the image
+docker build -f Dockerfile.nestjs-pnpm -t <your-acr-name>.azurecr.io/nodejs-dev:latest .
+docker push <your-acr-name>.azurecr.io/nodejs-dev:latest
+```
+
+#### 2. Deploy to Azure Container Apps
+
+```bash
+# Create the container app
+az containerapp create \
+  --name nodejs-dev-app \
+  --resource-group <your-resource-group> \
+  --environment <your-container-apps-environment> \
+  --image <your-acr-name>.azurecr.io/nodejs-dev:latest \
+  --target-port 8000 \
+  --ingress external \
+  --registry-server <your-acr-name>.azurecr.io \
+  --env-vars \
+    NODE_ENV=production \
+    DB_HOST=<your-db-host> \
+    DB_PORT=5432 \
+    DB_USERNAME=<your-db-username> \
+    DB_PASSWORD=secretref:db-password \
+    DB_DATABASE=nodejs_dev \
+    REDIS_HOST=<your-redis-host> \
+    REDIS_PORT=6379 \
+    JWT_SECRET=secretref:jwt-secret \
+  --secrets \
+    db-password=<your-db-password> \
+    jwt-secret=<your-jwt-secret>
+```
+
+#### 3. Configure scaling (optional)
+
+```bash
+az containerapp update \
+  --name nodejs-dev-app \
+  --resource-group <your-resource-group> \
+  --min-replicas 1 \
+  --max-replicas 10 \
+  --scale-rule-name http-scaling \
+  --scale-rule-type http \
+  --scale-rule-http-concurrency 100
+```
+
+## 🏗️ Application Architecture
+
+### Technology Stack
+- **Runtime**: Node.js v20
+- **Framework**: NestJS v10 (with Fastify adapter)
+- **Database**: PostgreSQL v14+ with TypeORM
+- **Cache**: Redis v6+
+- **Authentication**: JWT with Passport.js
+- **Template Engine**: Handlebars
+- **UI Framework**: Bootstrap 5 with dark mode
+- **Package Manager**: pnpm (production-optimized)
+- **Containerization**: Docker with multi-stage builds
+- **Deployment**: Azure Container Registry + Azure Container Apps
 
 ## 📚 API Documentation
 
@@ -309,34 +431,76 @@ Cookie: auth_token={jwt_token}
 ```
 nodejs-dev/
 ├── src/
-│   ├── common/              # Shared utilities
-│   │   ├── decorators/      # Custom decorators
-│   │   └── guards/          # Authentication guards
+│   ├── common/              # Shared utilities and decorators
+│   │   ├── decorators/      # Custom decorators (User, Roles)
+│   │   └── guards/          # Authentication guards (JWT, Roles)
 │   ├── config/              # Configuration files
-│   │   ├── redis.config.ts
-│   │   └── typeorm.config.ts
+│   │   ├── redis.config.ts  # Redis connection configuration
+│   │   └── typeorm.config.ts # Database configuration
 │   ├── database/
-│   │   └── entities/        # TypeORM entities
+│   │   └── entities/        # TypeORM entities (User, Blog, etc.)
 │   ├── modules/
-│   │   ├── admin/           # Admin module
-│   │   ├── auth/            # Authentication module
-│   │   ├── blog/            # Blog module
-│   │   ├── email/           # Email service
-│   │   └── user/            # User module
-│   ├── app.module.ts
-│   ├── app.controller.ts
-│   └── main.ts
+│   │   ├── admin/           # Admin module (user/blog management)
+│   │   ├── auth/            # Authentication module (login, register, JWT)
+│   │   ├── blog/            # Blog module (CRUD operations)
+│   │   ├── email/           # Email service (verification, notifications)
+│   │   └── user/            # User module (profile management)
+│   ├── app.module.ts        # Root application module
+│   ├── app.controller.ts    # Main controller (SSR routes)
+│   └── main.ts              # Application entry point
 ├── views/                    # Handlebars templates
-│   ├── admin/               # Admin pages
-│   ├── layouts/             # Layout templates
-│   ├── partials/            # Reusable partials
-│   └── *.hbs                # Page templates
+│   ├── admin/               # Admin pages (dashboard, user/blog management)
+│   ├── layouts/             # Layout templates (main.hbs with dark mode)
+│   ├── partials/            # Reusable partials (navbar, footer)
+│   ├── home.hbs             # Landing page
+│   ├── dashboard.hbs        # User dashboard
+│   ├── blog-*.hbs           # Blog-related pages
+│   ├── iot-dashboard.hbs    # IoT device monitoring
+│   ├── iot-settings.hbs     # IoT configuration
+│   └── *.hbs                # Other page templates
 ├── public/                   # Static assets
-├── uploads/                  # User uploads
+│   └── images/              # Images and icons
+├── uploads/                  # User-uploaded files
 ├── .env.example             # Environment template
-├── package.json
+├── .dockerignore            # Docker ignore patterns
+├── Dockerfile.nestjs-pnpm   # Production-optimized Dockerfile
+├── docker-compose.yml       # Docker Compose configuration
+├── package.json             # npm package configuration
+├── pnpm-lock.yaml          # pnpm lock file (production builds)
+├── tsconfig.json            # TypeScript configuration
 └── README.md
 ```
+
+### Module Architecture
+
+#### Authentication Flow
+1. User registers → Email verification sent
+2. User verifies email → Account activated
+3. User logs in → JWT token issued (stored in HTTP-only cookie)
+4. JWT token cached in Redis for quick validation
+5. Protected routes validate JWT using Passport guards
+
+#### Blog System Flow
+1. Authenticated users create blog posts
+2. Posts can have files attached (stored in /uploads)
+3. Posts support tags for categorization
+4. Published posts are visible to all users
+5. Draft posts visible only to author and admins
+
+#### Admin Features
+- View and manage all users
+- Toggle user active/inactive status
+- Assign user roles (User/Admin)
+- View and manage all blog posts
+- View system statistics
+
+#### Dark Mode Implementation
+- Bootstrap 5 `data-bs-theme` attribute for theme switching
+- JavaScript toggle function with localStorage persistence
+- System preference detection on first visit
+- Theme icon updates (moon/sun) in navbar
+- All cards, buttons, and components respect theme
+- Smooth transitions between light and dark modes
 
 ## 🔒 Security Features
 
@@ -374,6 +538,229 @@ npm run lint
 ```bash
 npm run format
 ```
+
+## 📦 Production Deployment
+
+### Docker Production Build
+
+The application uses a multi-stage Docker build optimized for production:
+
+**Stage 1: Dependencies** - Install all dependencies with pnpm
+**Stage 2: Build** - Build the NestJS application and prune dev dependencies
+**Stage 3: Production** - Create minimal production image with non-root user
+
+```bash
+# Build production image
+docker build -f Dockerfile.nestjs-pnpm -t nodejs-dev:prod .
+
+# Run with environment variables
+docker run -d \
+  --name nodejs-dev \
+  -p 8000:8000 \
+  -e NODE_ENV=production \
+  -e DB_HOST=your_db_host \
+  -e DB_PORT=5432 \
+  -e DB_USERNAME=postgres \
+  -e DB_PASSWORD=your_password \
+  -e DB_DATABASE=nodejs_dev \
+  -e REDIS_HOST=your_redis_host \
+  -e REDIS_PORT=6379 \
+  -e JWT_SECRET=your_jwt_secret \
+  nodejs-dev:prod
+```
+
+### Azure Container Registry + Azure Container Apps
+
+#### 1. Prerequisites
+```bash
+# Install Azure CLI
+curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
+
+# Login
+az login
+
+# Set subscription
+az account set --subscription "<your-subscription-id>"
+```
+
+#### 2. Create Azure Resources
+
+```bash
+# Variables
+RESOURCE_GROUP="rg-nodejs-dev"
+LOCATION="eastus"
+ACR_NAME="acrnodejsdev"
+CONTAINER_APP_ENV="env-nodejs-dev"
+CONTAINER_APP_NAME="app-nodejs-dev"
+
+# Create resource group
+az group create --name $RESOURCE_GROUP --location $LOCATION
+
+# Create Azure Container Registry
+az acr create \
+  --resource-group $RESOURCE_GROUP \
+  --name $ACR_NAME \
+  --sku Basic \
+  --admin-enabled true
+
+# Create Container Apps environment
+az containerapp env create \
+  --name $CONTAINER_APP_ENV \
+  --resource-group $RESOURCE_GROUP \
+  --location $LOCATION
+```
+
+#### 3. Build and Push Image
+
+```bash
+# Login to ACR
+az acr login --name $ACR_NAME
+
+# Build and push
+docker build -f Dockerfile.nestjs-pnpm -t $ACR_NAME.azurecr.io/nodejs-dev:latest .
+docker push $ACR_NAME.azurecr.io/nodejs-dev:latest
+```
+
+#### 4. Deploy Container App
+
+```bash
+# Get ACR credentials
+ACR_USERNAME=$(az acr credential show --name $ACR_NAME --query username -o tsv)
+ACR_PASSWORD=$(az acr credential show --name $ACR_NAME --query "passwords[0].value" -o tsv)
+
+# Create container app
+az containerapp create \
+  --name $CONTAINER_APP_NAME \
+  --resource-group $RESOURCE_GROUP \
+  --environment $CONTAINER_APP_ENV \
+  --image $ACR_NAME.azurecr.io/nodejs-dev:latest \
+  --target-port 8000 \
+  --ingress external \
+  --registry-server $ACR_NAME.azurecr.io \
+  --registry-username $ACR_USERNAME \
+  --registry-password $ACR_PASSWORD \
+  --env-vars \
+    NODE_ENV=production \
+    PORT=8000 \
+    DB_HOST=secretref:db-host \
+    DB_PORT=5432 \
+    DB_USERNAME=secretref:db-username \
+    DB_PASSWORD=secretref:db-password \
+    DB_DATABASE=nodejs_dev \
+    REDIS_HOST=secretref:redis-host \
+    REDIS_PORT=6379 \
+    JWT_SECRET=secretref:jwt-secret \
+    JWT_EXPIRATION=7d \
+    JWT_COOKIE_NAME=auth_token \
+  --secrets \
+    db-host=<your-db-host> \
+    db-username=<your-db-username> \
+    db-password=<your-db-password> \
+    redis-host=<your-redis-host> \
+    jwt-secret=<your-jwt-secret> \
+  --min-replicas 1 \
+  --max-replicas 5
+```
+
+#### 5. Configure Auto-Scaling
+
+```bash
+# HTTP-based scaling
+az containerapp update \
+  --name $CONTAINER_APP_NAME \
+  --resource-group $RESOURCE_GROUP \
+  --scale-rule-name http-rule \
+  --scale-rule-type http \
+  --scale-rule-http-concurrency 100
+
+# CPU-based scaling
+az containerapp update \
+  --name $CONTAINER_APP_NAME \
+  --resource-group $RESOURCE_GROUP \
+  --scale-rule-name cpu-rule \
+  --scale-rule-type cpu \
+  --scale-rule-metadata type=Utilization value=70
+```
+
+#### 6. Update Application
+
+```bash
+# Build new version
+docker build -f Dockerfile.nestjs-pnpm -t $ACR_NAME.azurecr.io/nodejs-dev:v2 .
+docker push $ACR_NAME.azurecr.io/nodejs-dev:v2
+
+# Update container app
+az containerapp update \
+  --name $CONTAINER_APP_NAME \
+  --resource-group $RESOURCE_GROUP \
+  --image $ACR_NAME.azurecr.io/nodejs-dev:v2
+```
+
+### Health Checks
+
+The Docker image includes a health check that verifies the application is responding:
+```dockerfile
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD node -e "require('http').get('http://localhost:8000/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
+```
+
+Ensure your NestJS application has a `/health` endpoint for health checks.
+
+## 🧪 Development & Testing
+
+### Run Database Migrations
+```bash
+# Generate migration
+pnpm run migration:generate -- src/database/migrations/MigrationName
+
+# Run migrations
+pnpm run migration:run
+
+# Revert migration
+pnpm run migration:revert
+```
+
+### Testing
+```bash
+# Unit tests
+pnpm run test
+
+# E2E tests
+pnpm run test:e2e
+
+# Test coverage
+pnpm run test:cov
+```
+
+### Code Quality
+
+**Linting:**
+```bash
+pnpm run lint
+```
+
+**Format code:**
+```bash
+pnpm run format
+```
+
+## 🎨 Dark Mode Feature
+
+The application includes a fully functional dark mode:
+
+### Features
+- **Toggle button** in the navbar (moon/sun icon)
+- **Persistent preference** saved in localStorage
+- **System preference detection** on first visit
+- **Smooth transitions** between themes
+- **All components styled** for both light and dark modes
+- **Bootstrap 5 native** dark mode support
+
+### Implementation
+The dark mode uses Bootstrap 5's `data-bs-theme` attribute system for optimal performance and native component support.
+
+### Usage
+Click the moon/sun icon in the navbar to toggle between light and dark themes. Your preference is automatically saved and restored on future visits.
 
 ## 📦 Production Deployment
 

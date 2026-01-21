@@ -7,6 +7,14 @@ import { BlogService } from './modules/blog/blog.service';
 export class AppController {
   constructor(private blogService: BlogService) {}
 
+  @Get('health')
+  health() {
+    return {
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+    };
+  }
+
   @Get()
   @UseGuards(OptionalJwtAuthGuard)
   @Render('home')
