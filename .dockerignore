@@ -27,10 +27,9 @@ out
 .idea
 
 # Documentation
+*.md
 README.md
 CHANGELOG.md
-*.md
-!package.json
 
 # Logs
 logs
