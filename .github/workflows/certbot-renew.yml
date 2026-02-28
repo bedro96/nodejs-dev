@@ -4,7 +4,7 @@ name: Certbot DNS-01 (Cloudflare) certificate Issue/Renew
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 3 * * *" # 매일 KST 기준 새벽에 실행(러너는 UTC이므로 필요 시 조정)
+    - cron: "0 3 * * 1" # 매일 KST 기준 새벽에 실행(러너는 UTC이므로 필요 시 조정)
 
 permissions:
   id-token: write
@@ -89,7 +89,7 @@ jobs:
         with:
           name: letsencrypt-certs
           path: certs/
-          retention-days: 7
+          retention-days: 14
           overwrite: true
 
       ####################################################
